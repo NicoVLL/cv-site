@@ -15,6 +15,12 @@ function describe(problems: NodeError | null): string {
     .join("\n");
 }
 
+// Typst reports an unknown font as a warning and carries on with another one.
+// Typst is pinned, so new warnings only appear when the template or Typst changes.
+function rejectWarnings(name: string, warnings: NodeError | null) {
+  if (warnings) throw new Error(`${name}.typ compiles with warnings:\n${describe(warnings)}`);
+}
+
 async function buildPdf(name: string) {
   const compiled = compiler.compile({ mainFilePath: join(import.meta.dir, `${name}.typ`) });
   const document = compiled.result;
@@ -25,9 +31,7 @@ async function buildPdf(name: string) {
     throw new Error(`${name}.pdf must have exactly one page, but has ${document.numOfPages}`);
   }
 
-  // Typst reports an unknown font as a warning and carries on with another one.
-  const warnings = describe(compiled.takeWarnings());
-  if (warnings) console.warn(`${name}.typ compiles with warnings:\n${warnings}`);
+  rejectWarnings(name, compiled.takeWarnings());
 
   await mkdir(outputDir, { recursive: true });
   await Bun.write(join(outputDir, `${name}.pdf`), compiler.pdf(document));
