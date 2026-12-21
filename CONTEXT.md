@@ -21,7 +21,7 @@ A project carried out as part of university studies, as opposed to employment.
 _Avoid_: Experience, job
 
 **CV**:
-An explicit, ordered selection from the Career Record, introduced by a headline and a summary and addressed to people who hire. There is only one, and it says the same thing in Spanish and in English.
+An explicit, ordered selection from the Career Record, introduced by a headline and a summary and addressed to people who hire. It can list a job without any of its Achievements. There is only one CV, and it says the same thing in Spanish and in English.
 _Avoid_: Resume, curriculum
 
 **CV PDF**:
