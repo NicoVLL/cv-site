@@ -1,8 +1,8 @@
+import { typeface } from "design/font";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { siteFont } from "../font";
 import "../site.css";
 
 // Any other first segment is an unknown address, answered by global-not-found.tsx.
@@ -18,7 +18,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={siteFont.className}>
+    <html lang={locale} className={typeface.className}>
       <body>{children}</body>
     </html>
   );

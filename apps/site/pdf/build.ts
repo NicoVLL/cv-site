@@ -10,7 +10,7 @@ const outputDir = join(import.meta.dir, "..", "public", "pdf");
 
 const compiler = NodeCompiler.create({
   workspace: import.meta.dir,
-  fontArgs: [{ fontPaths: [join(import.meta.dir, "..", "src", "fonts")] }],
+  fontArgs: [{ fontPaths: [join(import.meta.dir, "../../../packages/design/fonts")] }],
 });
 
 function describe(problems: NodeError | null): string {

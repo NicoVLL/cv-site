@@ -3,13 +3,18 @@
 My personal website, at [nicolaslara.cl](https://nicolaslara.cl), in Spanish and English: a page about me
 and my CV. It will grow from there.
 
-The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`. The CV
-is also offered as a one-page PDF.
+This repo holds two apps that are published separately:
+
+- **The Site** (`apps/site`), public at `nicolaslara.cl`.
+- **The Hub** (`apps/hub`), a private place for me and the people I invite. It is only a placeholder for
+  now.
+
+The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`.
 
 ## Install
 
 You need [Bun](https://bun.sh) 1.4.5, the release pinned in `package.json`. Bun installs the
-packages, runs the scripts and tests, and builds and serves the Site.
+packages, runs the scripts and tests, and builds and serves both apps.
 
 ```sh
 bun install
@@ -18,29 +23,34 @@ bun install
 ## Run
 
 ```sh
-bun run dev      # development server at http://localhost:3000
+bun run dev:site   # http://localhost:3000
+bun run dev:hub    # http://localhost:3001
 ```
 
-To run the production Site:
+To run the production version of an app, build both and start one:
 
 ```sh
-bun run build    # generates the PDFs, then builds the Site
-bun run start    # serves it at http://localhost:3000
+bun run build                 # also generates the CV PDFs
+bun run --filter site start   # or hub
 ```
 
-`next` must run with `bun --bun`, as the scripts do; otherwise it runs on Node, and the Site
-refuses to start. `/api/runtime` answers with the Bun version that is serving the Site.
+`next` must run with `bun --bun`, as the scripts do; otherwise it runs on Node, and the apps refuse
+to start. The Site's `/api/runtime` answers with the Bun version that is serving it.
 
 ## Test
 
+From the root, these check both apps:
+
 ```sh
 bun run typecheck    # also fails if a label is missing in one language
-bun run test:content # the content module
+bun run test:content # the Site's content module
 bun run build
-bun run test         # browser tests against the production build
+bun run test         # browser tests against the production builds
 ```
 
-The browser tests need Playwright's Chromium once per machine:
+To check only one, run its script from its folder, or with `bun run --filter site test`.
+
+The browser tests need Playwright's Chromium once per machine. From `apps/site`:
 
 ```sh
 bun --bun playwright install --only-shell chromium
@@ -51,19 +61,24 @@ runs the same checks on every pull request.
 
 ## Deploy
 
-Vercel publishes `main` and gives every pull request a preview. `vercel.json` makes it serve the Site
-with Bun 1.4.x; do not add `engines.node` to `package.json`, which makes Vercel go back to Node.
+Each app is its own Vercel project, connected to this repo with its folder as the Root Directory.
+Vercel publishes `main` and gives every pull request a preview. The `vercel.json` of each app makes
+Vercel serve it with Bun 1.4.x; do not add `engines.node` to a `package.json`, which makes Vercel go
+back to Node.
 
 ## Where things are
 
+In `packages/design`, what both apps share: the typeface and the basic colours and type.
+
+In `apps/site`:
+
 - `content/career-record.yaml`: every fact, in Spanish and English. `content/cv.yaml`: what the CV
-  shows, and in which order.
-- `content/home.yaml`: the text of the Home. `src/content/home.ts` reads it.
-- `src/content/cv.ts`: turns both files into the CV in one language. Nothing else reads them.
-  `src/content/problems.ts` checks them first; any mistake stops the build with a list of all of them.
-- `src/app/`: pages. `src/proxy.ts` sends `/` to the visitor's language.
-- `src/app/site.css`: the design, "Una tinta", explained in issue #8. `src/fonts/`: its typeface,
-  which the CV PDF shares.
+  shows, and in which order. `content/home.yaml`: the text of the Home.
+- `src/content/cv.ts` and `src/content/home.ts`: turn those files into the CV and the Home in one
+  language. Nothing else reads them. `src/content/problems.ts` checks them first; any mistake stops
+  the build with a list of all of them.
+- `src/app/`: pages. `src/proxy.ts` sends addresses without a language to the visitor's.
+- `src/app/site.css`: the design, "Una tinta", explained in issue #8.
 - `src/addresses.ts`: the Site's public addresses, for search engines and shared links.
 - `messages/`: interface labels, one file per language.
 - `pdf/`: Typst template of the CV PDF. `pdf/build.ts` fills it in with the CV in each
