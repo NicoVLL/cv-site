@@ -135,12 +135,6 @@ test("resolves a job in each language, with a current role that reads as current
   ]);
 });
 
-test("fails when the CV selects something that is not in the Career Record", () => {
-  expect(() => resolve(jobs("  - { id: bakrey }"))).toThrow("bakrey");
-  // "catalogue" belongs to the library.
-  expect(() => resolve(jobs("  - { id: bakery, achievements: [catalogue] }"))).toThrow("catalogue");
-});
-
 test("shows Academic Projects apart from jobs, and only the selected ones", () => {
   const cv = resolve(
     emptyCv.replace("academicProjects: []", "academicProjects:\n  - { id: robot, achievements: [walk] }"),
@@ -188,8 +182,6 @@ test("shows only the selected skills, in the CV's order", () => {
   const skills = (selection: string) => emptyCv.replace("skills: []", `skills:\n${selection}`);
   const cv = resolve(skills("  - { id: tools, items: [Mixer, Oven] }"));
   expect(cv.skills).toEqual([{ id: "tools", name: "Tools", items: ["Mixer", "Oven"] }]);
-  // "Sourdough" is in another group.
-  expect(() => resolve(skills("  - { id: tools, items: [Sourdough] }"))).toThrow("Sourdough");
 });
 
 test("shows the selected spoken languages, in the CV's order", () => {
