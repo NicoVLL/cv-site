@@ -1,16 +1,22 @@
 /*
- * "Una tinta" (one ink), chosen in issue #8. Hierarchy comes from position and
- * weight: two sizes, two weights. Blue means "clickable" or "current", and
- * nothing else.
+ * "Una tinta" (one ink), chosen in issue #8. Hierarchy comes from position,
+ * size and weight. Blue means "clickable" or "current", and nothing else.
+ *
+ * The margin holds what helps to find things: contact details and section
+ * names. Entries read like those of the CV PDF: what on the left, when on the
+ * right.
  */
 :root {
   color-scheme: light dark;
   --background: #ffffff;
   --text: #15181f;
   --secondary: #565d6d;
+  --hairline: #d8dce5;
   --blue: #1b3fd0;
-  --margin-column: 12.5rem;
-  --column-gap: 2rem;
+  --page-padding: 2.5rem;
+  --margin-column: 13rem;
+  --column-gap: 2.5rem;
+  --measure: 40rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -18,6 +24,7 @@
     --background: #11141b;
     --text: #e8eaf0;
     --secondary: #a0a8b8;
+    --hairline: #2b303c;
     --blue: #9fb4ff;
   }
 }
@@ -38,9 +45,9 @@ html {
 
 body {
   position: relative;
-  max-width: 62rem;
+  max-width: 66rem;
   margin: 0 auto;
-  padding: 1.75rem 2.5rem 6rem;
+  padding: 0 var(--page-padding) 7rem;
   overflow-wrap: break-word;
 }
 
@@ -75,36 +82,32 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+::selection {
+  background: var(--blue);
+  color: var(--background);
+}
+
+.secondary {
+  color: var(--secondary);
+}
+
 .language-switcher {
   position: absolute;
   top: 1.75rem;
-  right: 2.5rem;
-}
-
-/* The contact links look like the top bar, but are read after the name. */
-.opening {
-  display: flex;
-  flex-direction: column;
-}
-
-.contact {
-  order: -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.3rem;
-  padding-right: 6rem; /* the language switcher */
+  right: var(--page-padding);
 }
 
 .statement {
-  margin: 4rem 0 3.25rem;
-  font-size: 2.25rem;
-  line-height: 1.2;
-  letter-spacing: -0.012em;
+  padding: 6.5rem 0 4.5rem;
+  font-size: clamp(2.05rem, 0.9rem + 4.6vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 .statement p {
   color: var(--secondary);
+  text-wrap: balance;
 }
 
 .statement .now {
@@ -115,74 +118,106 @@ a:focus-visible {
   margin-top: 1rem;
 }
 
-section > h2 {
-  margin: 3.25rem 0 1.25rem;
-  padding-top: 0.6rem;
-  border-top: 2px solid var(--text);
+.not-found > .statement {
+  padding-bottom: 1rem;
 }
 
-/* Dates and labels go in the margin column, and the content beside them. */
-.row {
+/* The margin and the content beside it. */
+.opening,
+section {
   display: grid;
-  grid-template-columns: var(--margin-column) minmax(0, 39rem);
+  grid-template-columns: var(--margin-column) minmax(0, 1fr);
   column-gap: var(--column-gap);
 }
 
-.row > * {
-  grid-column: 2;
+.opening > .statement {
+  grid-column: 1 / -1;
 }
 
-.row > .margin {
-  grid-column: 1;
-  grid-row: 1;
+.contact {
+  line-height: 1.75;
 }
 
-.margin,
-.secondary {
-  color: var(--secondary);
+.summary {
+  max-width: var(--measure);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  letter-spacing: -0.008em;
 }
 
-.pdf {
+.download {
+  display: inline-block;
+  margin-top: 1.75rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--blue);
+  color: var(--background);
   font-weight: 700;
+  text-decoration: none;
+}
+
+.download:hover {
+  text-decoration: underline;
+}
+
+section {
+  margin-top: 4.5rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--text);
+}
+
+/* The name of the section stays in view while it is being read. */
+section > h2 {
+  position: sticky;
+  top: 1.1rem;
+  align-self: start;
 }
 
 article + article {
-  margin-top: 2.1rem;
+  margin-top: 2.25rem;
+  padding-top: 2.1rem;
+  border-top: 1px solid var(--hairline);
 }
 
-/* With one role, its dates go beside the name. With several, beside each title. */
+.entry-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.8rem;
+}
+
+h3 {
+  font-size: 1.3rem;
+  line-height: 1.3;
+  letter-spacing: -0.008em;
+}
+
 .role {
-  display: contents;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
 }
 
-.role > * {
-  grid-column: 2;
+.period {
+  color: var(--secondary);
 }
 
-.role > .margin {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.several-roles > .role {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-}
-
-.current > h3,
-.current .margin {
+.current {
   color: var(--blue);
 }
 
 .achievements {
-  margin-top: 0.6rem;
+  max-width: var(--measure);
+  margin-top: 0.8rem;
 }
 
 .achievements li {
   position: relative;
-  margin-top: 0.45rem;
-  padding-left: 1.2rem;
+  padding-left: 1.3rem;
+}
+
+.achievements li + li {
+  margin-top: 0.5rem;
 }
 
 .achievements li::before {
@@ -193,70 +228,88 @@ article + article {
 }
 
 .technologies {
-  margin-top: 0.7rem;
+  max-width: var(--measure);
+  margin-top: 0.8rem;
 }
 
-dl .row + .row {
-  margin-top: 0.25rem;
+.skills > div {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  column-gap: 1.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--hairline);
 }
 
-@media (max-width: 44rem) {
+.skills > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.interests {
+  max-width: var(--measure);
+}
+
+@media (max-width: 50rem) {
+  :root {
+    --page-padding: 1.25rem;
+  }
+
   body {
-    padding: 1.1rem 1.25rem 4rem;
+    padding-bottom: 4rem;
   }
 
   .language-switcher {
-    position: static;
-    margin-bottom: 0.75rem;
-  }
-
-  .contact {
-    padding-right: 0;
-    gap: 0.25rem 1.1rem;
+    top: 1.1rem;
   }
 
   .statement {
-    margin: 2rem 0;
-    font-size: 1.65rem;
+    padding: 4rem 0 2rem;
   }
 
-  section > h2 {
-    margin: 2.6rem 0 0.8rem;
-  }
-
-  .row,
-  .several-roles > .role {
+  .opening,
+  section {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .row > *,
-  .row > .margin,
-  .role > *,
-  .role > .margin {
-    grid-column: 1;
-    grid-row: auto;
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.2rem;
+    margin-bottom: 2rem;
   }
 
-  /* The date goes above what it dates. */
-  .row > .margin,
-  .role > .margin {
-    order: -1;
+  .summary,
+  h3 {
+    font-size: 1.15rem;
   }
 
-  .introduction {
-    row-gap: 0.8rem;
+  section {
+    margin-top: 3rem;
+    padding-top: 0.8rem;
   }
 
-  .several-roles > .role {
+  section > h2 {
+    position: static;
+    margin-bottom: 1.3rem;
+  }
+
+  article + article {
+    margin-top: 1.75rem;
+    padding-top: 1.6rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  /* No room for both: the date goes under what it dates. */
+  .role {
+    flex-direction: column;
+  }
+
+  .role + .role {
     margin-top: 0.4rem;
   }
 
-  dt.margin {
-    color: var(--text);
-    font-weight: 700;
-  }
-
-  dl .row + .row {
-    margin-top: 0.7rem;
+  .skills > div {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

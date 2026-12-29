@@ -19,7 +19,7 @@ function Section({ name, children }: { name: SectionName; children: ReactNode })
   return (
     <section aria-labelledby={name}>
       <h2 id={name}>{t(name)}</h2>
-      {children}
+      <div>{children}</div>
     </section>
   );
 }
@@ -34,21 +34,17 @@ function Entry({
   entry: Cv["jobs"][number] | Cv["academicProjects"][number];
 }) {
   const t = useTranslations("Cv");
-  const classNames = ["row"];
-  if (entry.roles.length > 1) classNames.push("several-roles");
-  if (entry.roles.some((role) => role.current)) classNames.push("current");
 
   return (
-    <article id={entry.id} className={classNames.join(" ")}>
-      <h3>{name}</h3>
-      {organization && <p>{organization}</p>}
+    <article id={entry.id}>
+      <div className="entry-name">
+        <h3>{name}</h3>
+        {organization && <p>{organization}</p>}
+        {entry.location && <p className="secondary">{entry.location}</p>}
+      </div>
       {entry.roles.map((role) => (
-        <div key={role.period} className="role">
-          <p>{role.title}</p>
-          <p className="margin">{role.period}</p>
-        </div>
+        <Role key={role.period} {...role} />
       ))}
-      {entry.location && <p className="secondary">{entry.location}</p>}
       {entry.achievements.length > 0 && (
         <ul className="achievements">
           {entry.achievements.map((achievement) => (
@@ -62,6 +58,15 @@ function Entry({
         </p>
       )}
     </article>
+  );
+}
+
+function Role({ title, period, current }: { title: string; period: string; current?: boolean }) {
+  return (
+    <div className="role">
+      <p>{title}</p>
+      <p className={current ? "current" : "period"}>{period}</p>
+    </div>
   );
 }
 
@@ -115,16 +120,13 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
             </li>
           ))}
         </ul>
-      </header>
-
-      <div className="introduction row">
-        <p className="margin">
-          <a className="pdf" href={`/pdf/${cvPdfName(locale)}`} download>
+        <div>
+          <p className="summary">{cv.summary}</p>
+          <a className="download" href={`/pdf/${cvPdfName(locale)}`} download>
             {t("downloadPdf")}
           </a>
-        </p>
-        <p>{cv.summary}</p>
-      </div>
+        </div>
+      </header>
 
       <Section name="experience">
         {cv.jobs.map((job) => (
@@ -145,19 +147,18 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
 
       <Section name="education">
         {cv.education.map((studies) => (
-          <article key={studies.id} id={studies.id} className="row">
+          <article key={studies.id} id={studies.id}>
             <h3>{studies.institution}</h3>
-            <p>{studies.degree}</p>
-            <p className="margin">{studies.period}</p>
+            <Role title={studies.degree} period={studies.period} />
           </article>
         ))}
       </Section>
 
       <Section name="skills">
-        <dl>
+        <dl className="skills">
           {cv.skills.map((group) => (
-            <div key={group.id} className="row">
-              <dt className="margin">{group.name}</dt>
+            <div key={group.id}>
+              <dt className="secondary">{group.name}</dt>
               <dd>{group.items.join(", ")}</dd>
             </div>
           ))}
@@ -165,20 +166,16 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
       </Section>
 
       <Section name="languages">
-        <div className="row">
-          <ul>
-            {cv.languages.map((language) => (
-              <li key={language.id}>{`${language.name}: ${language.level}`}</li>
-            ))}
-          </ul>
-        </div>
+        <ul>
+          {cv.languages.map((language) => (
+            <li key={language.id}>{`${language.name}: ${language.level}`}</li>
+          ))}
+        </ul>
       </Section>
 
       {cv.interests && (
         <Section name="interests">
-          <div className="row">
-            <p>{cv.interests}</p>
-          </div>
+          <p className="interests">{cv.interests}</p>
         </Section>
       )}
     </main>
