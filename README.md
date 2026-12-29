@@ -3,7 +3,7 @@
 My personal website. It starts with my CV, in Spanish and English, and will grow from there.
 
 The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`. For now the
-Site shows a placeholder and a test PDF; the CV comes next.
+Site shows the CV without its final design, and a test PDF.
 
 ## Install
 
@@ -34,6 +34,7 @@ refuses to start. `/api/runtime` answers with the Bun version that is serving th
 
 ```sh
 bun run typecheck    # also fails if a label is missing in one language
+bun run test:content # the content module
 bun run build
 bun run test         # browser tests against the production build
 ```
@@ -44,15 +45,16 @@ The browser tests need Playwright's Chromium once per machine:
 bun --bun playwright install --only-shell chromium
 ```
 
-Use `bun run test`, not `bun test`: the browser tests use Playwright's runner. GitHub Actions runs
-the same checks on every pull request.
+Use these scripts, not a plain `bun test`: the browser tests use Playwright's runner. GitHub Actions
+runs the same checks on every pull request.
 
 ## Where things are
 
+- `content/career-record.yaml`: every fact, in Spanish and English. `content/cv.yaml`: what the CV
+  shows, and in which order.
+- `src/content/cv.ts`: turns both files into the CV in one language. Nothing else reads them.
 - `src/app/`: pages. `src/proxy.ts` sends `/` to the visitor's language.
 - `messages/`: interface labels, one file per language.
 - `pdf/`: Typst template, its data and font. `pdf/build.ts` writes to `public/pdf/`, which is not
   committed.
-- `tests/browser/`: browser tests.
-- `material/cv.json`: the current CV content (`es` and `en` texts), reviewed. It is raw material,
-  not a settled format.
+- `tests/content/`: content module tests. `tests/browser/`: browser tests.
