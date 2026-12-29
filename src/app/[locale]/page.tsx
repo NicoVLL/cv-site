@@ -32,27 +32,32 @@ function Entry({
   entry: Cv["jobs"][number] | Cv["academicProjects"][number];
 }) {
   const t = useTranslations("Cv");
+  const classNames = ["row"];
+  if (entry.roles.length > 1) classNames.push("several-roles");
+  if (entry.roles.some((role) => role.current)) classNames.push("current");
+
   return (
-    <article id={entry.id}>
+    <article id={entry.id} className={classNames.join(" ")}>
       <h3>{name}</h3>
       {organization && <p>{organization}</p>}
       {entry.roles.map((role) => (
-        <p key={role.period}>
-          {role.title}
-          <br />
-          {role.period}
-        </p>
+        <div key={role.period} className="role">
+          <p>{role.title}</p>
+          <p className="margin">{role.period}</p>
+        </div>
       ))}
-      {entry.location && <p>{entry.location}</p>}
+      {entry.location && <p className="secondary">{entry.location}</p>}
       {entry.achievements.length > 0 && (
-        <ul>
+        <ul className="achievements">
           {entry.achievements.map((achievement) => (
             <li key={achievement}>{achievement}</li>
           ))}
         </ul>
       )}
       {entry.technologies.length > 0 && (
-        <p>{t("technologies", { list: entry.technologies.join(", ") })}</p>
+        <p className="technologies secondary">
+          {t("technologies", { list: entry.technologies.join(", ") })}
+        </p>
       )}
     </article>
   );
@@ -67,11 +72,14 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
 
   return (
     <main>
-      <header>
-        <h1>{person.name}</h1>
-        <p>{cv.headline}</p>
-        <p>{person.location}</p>
-        <ul>
+      <header className="opening">
+        <div className="statement">
+          <h1>{person.name}</h1>
+          <p>{cv.headline}</p>
+          {cv.currentJob && <p className="now">{t("currentJob", cv.currentJob)}</p>}
+        </div>
+        <ul className="contact">
+          <li>{person.location}</li>
           <li>
             <a href={`mailto:${person.email}`}>{person.email}</a>
           </li>
@@ -84,14 +92,16 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
             </li>
           ))}
         </ul>
-        <p>
-          <a href={`/pdf/${cvPdfName(locale)}`} download>
+      </header>
+
+      <div className="introduction row">
+        <p className="margin">
+          <a className="pdf" href={`/pdf/${cvPdfName(locale)}`} download>
             {t("downloadPdf")}
           </a>
         </p>
-      </header>
-
-      <p>{cv.summary}</p>
+        <p>{cv.summary}</p>
+      </div>
 
       <Section name="experience">
         {cv.jobs.map((job) => (
@@ -112,10 +122,10 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
 
       <Section name="education">
         {cv.education.map((studies) => (
-          <article key={studies.id} id={studies.id}>
+          <article key={studies.id} id={studies.id} className="row">
             <h3>{studies.institution}</h3>
             <p>{studies.degree}</p>
-            <p>{studies.period}</p>
+            <p className="margin">{studies.period}</p>
           </article>
         ))}
       </Section>
@@ -123,8 +133,8 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
       <Section name="skills">
         <dl>
           {cv.skills.map((group) => (
-            <div key={group.id}>
-              <dt>{group.name}</dt>
+            <div key={group.id} className="row">
+              <dt className="margin">{group.name}</dt>
               <dd>{group.items.join(", ")}</dd>
             </div>
           ))}
@@ -132,16 +142,20 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
       </Section>
 
       <Section name="languages">
-        <ul>
-          {cv.languages.map((language) => (
-            <li key={language.id}>{`${language.name}: ${language.level}`}</li>
-          ))}
-        </ul>
+        <div className="row">
+          <ul>
+            {cv.languages.map((language) => (
+              <li key={language.id}>{`${language.name}: ${language.level}`}</li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       {cv.interests && (
         <Section name="interests">
-          <p>{cv.interests}</p>
+          <div className="row">
+            <p>{cv.interests}</p>
+          </div>
         </Section>
       )}
     </main>

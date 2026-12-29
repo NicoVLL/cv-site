@@ -1,0 +1,262 @@
+/*
+ * "Una tinta" (one ink), chosen in issue #8. Hierarchy comes from position and
+ * weight: two sizes, two weights. Blue means "clickable" or "current", and
+ * nothing else.
+ */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --text: #15181f;
+  --secondary: #565d6d;
+  --blue: #1b3fd0;
+  --margin-column: 12.5rem;
+  --column-gap: 2rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #11141b;
+    --text: #e8eaf0;
+    --secondary: #a0a8b8;
+    --blue: #9fb4ff;
+  }
+}
+
+*,
+*::before {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  color: var(--text);
+  font-size: 106.25%; /* 17px, and still follows the size set in the browser */
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  position: relative;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.75rem 2.5rem 6rem;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.language-switcher {
+  position: absolute;
+  top: 1.75rem;
+  right: 2.5rem;
+}
+
+/* The contact links look like the top bar, but are read after the name. */
+.opening {
+  display: flex;
+  flex-direction: column;
+}
+
+.contact {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3rem;
+  padding-right: 6rem; /* the language switcher */
+}
+
+.statement {
+  margin: 4rem 0 3.25rem;
+  font-size: 2.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.statement p {
+  color: var(--secondary);
+}
+
+.statement .now {
+  color: var(--blue);
+}
+
+.not-found > * + * {
+  margin-top: 1rem;
+}
+
+section > h2 {
+  margin: 3.25rem 0 1.25rem;
+  padding-top: 0.6rem;
+  border-top: 2px solid var(--text);
+}
+
+/* Dates and labels go in the margin column, and the content beside them. */
+.row {
+  display: grid;
+  grid-template-columns: var(--margin-column) minmax(0, 39rem);
+  column-gap: var(--column-gap);
+}
+
+.row > * {
+  grid-column: 2;
+}
+
+.row > .margin {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.margin,
+.secondary {
+  color: var(--secondary);
+}
+
+.pdf {
+  font-weight: 700;
+}
+
+article + article {
+  margin-top: 2.1rem;
+}
+
+/* With one role, its dates go beside the name. With several, beside each title. */
+.role {
+  display: contents;
+}
+
+.role > * {
+  grid-column: 2;
+}
+
+.role > .margin {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.several-roles > .role {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.current > h3,
+.current .margin {
+  color: var(--blue);
+}
+
+.achievements {
+  margin-top: 0.6rem;
+}
+
+.achievements li {
+  position: relative;
+  margin-top: 0.45rem;
+  padding-left: 1.2rem;
+}
+
+.achievements li::before {
+  content: "–" / "";
+  position: absolute;
+  left: 0;
+  color: var(--secondary);
+}
+
+.technologies {
+  margin-top: 0.7rem;
+}
+
+dl .row + .row {
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 44rem) {
+  body {
+    padding: 1.1rem 1.25rem 4rem;
+  }
+
+  .language-switcher {
+    position: static;
+    margin-bottom: 0.75rem;
+  }
+
+  .contact {
+    padding-right: 0;
+    gap: 0.25rem 1.1rem;
+  }
+
+  .statement {
+    margin: 2rem 0;
+    font-size: 1.65rem;
+  }
+
+  section > h2 {
+    margin: 2.6rem 0 0.8rem;
+  }
+
+  .row,
+  .several-roles > .role {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row > *,
+  .row > .margin,
+  .role > *,
+  .role > .margin {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* The date goes above what it dates. */
+  .row > .margin,
+  .role > .margin {
+    order: -1;
+  }
+
+  .introduction {
+    row-gap: 0.8rem;
+  }
+
+  .several-roles > .role {
+    margin-top: 0.4rem;
+  }
+
+  dt.margin {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  dl .row + .row {
+    margin-top: 0.7rem;
+  }
+}

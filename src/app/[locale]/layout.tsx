@@ -4,6 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { routing } from "@/i18n/routing";
+import { siteFont } from "../font";
+import "../site.css";
 
 export const metadata: Metadata = { title: "Nicolás Lara" };
 
@@ -20,7 +22,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   setRequestLocale(locale);
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={siteFont.className}>
       <body>
         <LanguageSwitcher locale={locale} />
         {children}

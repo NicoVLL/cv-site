@@ -96,10 +96,20 @@ export function resolveCv(sources: { careerRecord: string; cv: string }, languag
     };
   }
 
+  // The first job that is still going on, for the opening statement.
+  function resolveCurrentJob() {
+    for (const { id } of cv.jobs) {
+      const { company, roles } = find(record.jobs, id);
+      const role = roles.find(({ end }) => !end);
+      if (role) return { company, since: formatMonth(role.start) };
+    }
+  }
+
   return {
     person: record.person,
     headline: cv.headline[language],
     summary: cv.summary[language],
+    currentJob: resolveCurrentJob(),
     jobs: cv.jobs.map((selected) => {
       const job = find(record.jobs, selected.id);
       return { ...resolveActivity(job, selected), company: job.company };

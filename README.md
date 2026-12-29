@@ -3,7 +3,7 @@
 My personal website. It starts with my CV, in Spanish and English, and will grow from there.
 
 The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`. For now the
-Site shows the CV without its final design, and offers it as a one-page PDF.
+Site shows the CV, and offers it as a one-page PDF.
 
 ## Install
 
@@ -60,6 +60,7 @@ with Bun 1.4.x; do not add `engines.node` to `package.json`, which makes Vercel 
 - `src/content/cv.ts`: turns both files into the CV in one language. Nothing else reads them.
   `src/content/problems.ts` checks them first; any mistake stops the build with a list of all of them.
 - `src/app/`: pages. `src/proxy.ts` sends `/` to the visitor's language.
+- `src/app/site.css`: the design, "Una tinta", explained in issue #8. `src/fonts/`: its typeface.
 - `messages/`: interface labels, one file per language.
 - `pdf/`: Typst template and fonts of the CV PDF. `pdf/build.ts` fills it in with the CV in each
   language and writes to `public/pdf/`, which is not committed. If a PDF is not exactly one page, the

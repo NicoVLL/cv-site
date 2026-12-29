@@ -20,6 +20,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
     "@playwright/test": "1.66.1",
     "@types/bun": "1.4.5",

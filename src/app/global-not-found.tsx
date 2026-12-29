@@ -5,6 +5,8 @@ import { NextRequest } from "next/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { routing } from "@/i18n/routing";
 import proxy from "@/proxy";
+import { siteFont } from "./font";
+import "./site.css";
 
 // Next.js serves this page for every address without a route. Calling notFound()
 // from a page would send an empty document that needs JavaScript to fill it.
@@ -14,14 +16,14 @@ export default async function NotFoundPage() {
   const t = await getTranslations("NotFound");
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={siteFont.className}>
       <head>
         <title>{t("title")}</title>
       </head>
       <body>
         <LanguageSwitcher locale={locale} />
-        <main>
-          <h1>{t("title")}</h1>
+        <main className="not-found">
+          <h1 className="statement">{t("title")}</h1>
           <p>{t("explanation")}</p>
           <p>
             <a href={`/${locale}`}>{t("backToCv")}</a>
