@@ -16,6 +16,11 @@ test("each page leads to the same page in the other language", async ({ page }) 
   await expectPage(page, "en");
   await spanish(page).click();
   await expectPage(page, "es");
+
+  await page.goto("/es/cv");
+  await english(page).click();
+  await expect(page).toHaveURL("/en/cv");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
 test("/ goes to the last language chosen", async ({ page }) => {
@@ -35,7 +40,7 @@ test("browsers keep no copy of the pages, so every visit can remember the langua
   request,
 }) => {
   // "/ goes to the last language chosen" only fails on Vercel without this.
-  for (const address of ["/es", "/en"]) {
+  for (const address of ["/es", "/en", "/es/cv", "/en/cv"]) {
     expect((await request.get(address)).headers()["cache-control"]).toBe("no-store");
   }
 });

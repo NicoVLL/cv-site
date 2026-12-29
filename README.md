@@ -1,10 +1,10 @@
 # nicolaslara.cl
 
-My personal website, at [nicolaslara.cl](https://nicolaslara.cl). It starts with my CV, in Spanish and
-English, and will grow from there.
+My personal website, at [nicolaslara.cl](https://nicolaslara.cl), in Spanish and English: a page about me
+and my CV. It will grow from there.
 
-The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`. For now the
-Site shows the CV, and offers it as a one-page PDF.
+The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`. The CV
+is also offered as a one-page PDF.
 
 ## Install
 
@@ -58,6 +58,7 @@ with Bun 1.4.x; do not add `engines.node` to `package.json`, which makes Vercel 
 
 - `content/career-record.yaml`: every fact, in Spanish and English. `content/cv.yaml`: what the CV
   shows, and in which order.
+- `content/home.yaml`: the text of the Home. `src/content/home.ts` reads it.
 - `src/content/cv.ts`: turns both files into the CV in one language. Nothing else reads them.
   `src/content/problems.ts` checks them first; any mistake stops the build with a list of all of them.
 - `src/app/`: pages. `src/proxy.ts` sends `/` to the visitor's language.
