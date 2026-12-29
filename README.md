@@ -1,4 +1,4 @@
-# cv-site
+# nicolaslara.cl
 
 My personal website, at [nicolaslara.cl](https://nicolaslara.cl). It starts with my CV, in Spanish and
 English, and will grow from there.
