@@ -1,7 +1,16 @@
 import createMiddleware from "next-intl/middleware";
+import type { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 
-export default createMiddleware(routing);
+const handleLanguage = createMiddleware(routing);
+
+export default function proxy(request: NextRequest) {
+  const response = handleLanguage(request);
+  // If the browser kept a copy of the page, Vercel only answers that it has not
+  // changed, and leaves out the cookie that remembers the language.
+  response.headers.set("Cache-Control", "no-store");
+  return response;
+}
 
 export const config = {
   matcher: [
