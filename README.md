@@ -1,6 +1,7 @@
 # cv-site
 
-My personal website. It starts with my CV, in Spanish and English, and will grow from there.
+My personal website, at [nicolaslara.cl](https://nicolaslara.cl). It starts with my CV, in Spanish and
+English, and will grow from there.
 
 The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`. For now the
 Site shows the CV, and offers it as a one-page PDF.
