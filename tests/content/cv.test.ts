@@ -166,6 +166,12 @@ test("shows who the CV is about, with its headline and summary in the page's lan
   expect(cv.summary).toBe("Hago pan.");
 });
 
+test("says where Nicolás works now, if there is a current job", () => {
+  const both = jobs("  - { id: library }\n  - { id: bakery }");
+  expect(resolve(both, "es").currentJob).toEqual({ company: "Bakery", since: "ago 2024" });
+  expect(resolve(jobs("  - { id: library }")).currentJob).toBeUndefined();
+});
+
 test("shows the selected education with its dates", () => {
   const selection = emptyCv.replace("education: []", "education: [school]");
   expect(resolve(selection, "es").education).toEqual([

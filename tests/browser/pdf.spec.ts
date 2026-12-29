@@ -47,7 +47,7 @@ for (const [language, { link, file }] of Object.entries(languages)) {
       }
 
       // Everything else is there too, although not always in the same place.
-      const rest = await main.locator("header > p, main > p, article > p, section > p").allInnerTexts();
+      const rest = await main.locator("h1 + p, header ~ * p").allInnerTexts();
       for (const line of rest.flatMap((paragraph) => paragraph.split("\n"))) {
         const part = oneLine(line).replace(/^(Tecnologías|Technologies): /, "");
         if (part !== link) expect(text).toContain(part);

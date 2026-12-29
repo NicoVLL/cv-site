@@ -9,6 +9,7 @@
     "backToCv": "Ir al CV"
   },
   "Cv": {
+    "currentJob": "Hoy en {company}, desde {since}",
     "experience": "Experiencia",
     "academicProjects": "Proyectos académicos",
     "education": "Educación",

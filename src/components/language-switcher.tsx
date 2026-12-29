@@ -5,7 +5,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
   const t = useTranslations("LanguageSwitcher");
 
   return (
-    <nav aria-label={t("label")}>
+    <nav className="language-switcher" aria-label={t("label")}>
       <SamePageLink locale={locale === "es" ? "en" : "es"}>{t("otherLanguage")}</SamePageLink>
     </nav>
   );
