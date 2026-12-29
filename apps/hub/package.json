@@ -6,12 +6,16 @@
     "dev": "bun --bun next dev --port 3001",
     "build": "bun --bun next build",
     "start": "bun --bun next start --port 3001",
+    "migrate": "bun src/database/migrate.ts",
     "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit",
     "test": "bun --bun playwright test"
   },
   "dependencies": {
+    "@vercel/functions": "4.0.9",
+    "better-auth": "1.7.32",
     "design": "workspace:*",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -20,6 +24,7 @@
     "@playwright/test": "1.66.1",
     "@types/bun": "1.4.5",
     "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "7.1.2"
