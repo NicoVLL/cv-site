@@ -1,6 +1,7 @@
 {
-  "LanguageSwitcher": {
-    "label": "Idioma",
+  "SiteBar": {
+    "label": "Sitio",
+    "cv": "CV",
     "otherLanguage": "English"
   },
   "NotFound": {
@@ -14,6 +15,7 @@
     "contact": "Contacto"
   },
   "Cv": {
+    "sections": "Secciones",
     "currentJob": "Hoy en {company}, desde {since}",
     "experience": "Experiencia",
     "academicProjects": "Proyectos académicos",
@@ -23,8 +25,5 @@
     "interests": "Intereses",
     "technologies": "Tecnologías: {list}",
     "downloadPdf": "Descargar CV en PDF"
-  },
-  "HomeLink": {
-    "home": "Inicio"
   }
 }

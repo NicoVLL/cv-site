@@ -68,7 +68,9 @@ back to Node.
 
 ## Where things are
 
-In `packages/design`, what both apps share: the typeface and the basic colours and type.
+In `packages/design`, what makes both apps look like one place: colours, type, the top bar, the side
+column and buttons, as explained in issue #29. `fonts/` has the typeface of the CV PDF and of the images
+shown when a link is shared; the pages use the one of the visitor's system.
 
 In `apps/site`:
 
@@ -78,7 +80,7 @@ In `apps/site`:
   language. Nothing else reads them. `src/content/problems.ts` checks them first; any mistake stops
   the build with a list of all of them.
 - `src/app/`: pages. `src/proxy.ts` sends addresses without a language to the visitor's.
-- `src/app/site.css`: the design, "Una tinta", explained in issue #8.
+- `src/app/site.css`: the layout of the pages, on top of `packages/design`.
 - `src/addresses.ts`: the Site's public addresses, for search engines and shared links.
 - `messages/`: interface labels, one file per language.
 - `pdf/`: Typst template of the CV PDF. `pdf/build.ts` fills it in with the CV in each

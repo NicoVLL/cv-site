@@ -102,7 +102,7 @@ for (const [language, expected] of Object.entries(languages)) {
 
 test("leads back to the Home", async ({ page }) => {
   await page.goto("/es/cv");
-  await page.getByRole("link", { name: "Inicio" }).click();
+  await page.getByRole("link", { name: "Nicolás Lara" }).click();
   await expect(page).toHaveURL("/es");
 });
 

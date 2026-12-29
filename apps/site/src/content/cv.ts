@@ -89,7 +89,6 @@ export function resolveCv(sources: { careerRecord: string; cv: string }, languag
       roles: activity.roles.map((role) => ({
         title: role.title[language],
         period: formatPeriod(role),
-        current: !role.end,
       })),
       technologies: compact ? [] : (activity.technologies ?? []),
       achievements,

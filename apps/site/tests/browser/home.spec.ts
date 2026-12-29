@@ -46,7 +46,11 @@ for (const [language, expected] of Object.entries(languages)) {
           .getByRole("main")
           .getByRole("listitem")
           .getByRole("link")
-          .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+          .evaluateAll((links) =>
+            links
+              .map((link) => link.getAttribute("href")!)
+              .filter((href) => !href.startsWith("#")),
+          );
       const onHome = await contactLinks();
       expect(onHome).toHaveLength(4);
       await page.goto(`/${language}/cv`);

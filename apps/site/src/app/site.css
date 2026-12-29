@@ -1,142 +1,96 @@
 @import "design/base.css";
 
-/*
- * "Una tinta" (one ink), chosen in issue #8. Hierarchy comes from position,
- * size and weight. Blue means "clickable" or "current", and nothing else.
- *
- * The margin holds what helps to find things: contact details and section
- * names. Entries read like those of the CV PDF: what on the left, when on the
- * right.
- */
+/* The Site is for reading, so its content has a comfortable width and size. */
 :root {
-  --page-padding: 2.5rem;
-  --margin-column: 13rem;
-  --column-gap: 2.5rem;
-  --measure: 40rem;
+  --content-width: 50rem;
+  --content-padding: 3rem;
 }
 
-body {
-  position: relative;
-  max-width: 66rem;
-  margin: 0 auto;
-  padding: 0 var(--page-padding) 7rem;
+.opening {
+  grid-area: opening;
+  max-width: calc(var(--content-width) + 2 * var(--content-padding));
+  padding: 2.5rem var(--content-padding) 0;
 }
 
-.secondary {
-  color: var(--secondary);
+.content {
+  grid-area: content;
+  max-width: calc(var(--content-width) + 2 * var(--content-padding));
+  padding: 0 var(--content-padding) 4rem;
 }
 
-.home-link,
-.language-switcher {
-  position: absolute;
-  top: 1.75rem;
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
 }
 
-.home-link {
-  left: var(--page-padding);
-}
-
-.language-switcher {
-  right: var(--page-padding);
-}
-
-.statement {
-  padding: 6.5rem 0 4.5rem;
-  font-size: clamp(2.05rem, 0.9rem + 4.6vw, 3.6rem);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.statement p {
-  color: var(--secondary);
-  text-wrap: balance;
-}
-
-.statement .now {
-  color: var(--blue);
-}
-
-.not-found > * + * {
-  margin-top: 1rem;
-}
-
-.not-found > .statement {
-  padding-bottom: 1rem;
-}
-
-/* The margin and the content beside it. */
-.opening,
-section {
-  display: grid;
-  grid-template-columns: var(--margin-column) minmax(0, 1fr);
-  column-gap: var(--column-gap);
-}
-
-.opening > .statement {
-  grid-column: 1 / -1;
-}
-
-/* On the Home the margin of the opening is empty, so the text lines up with the sections. */
-.beside-margin {
-  grid-column: -2;
-}
-
-.contact {
-  line-height: 1.75;
+.headline {
+  font-size: 1.125rem;
 }
 
 .summary {
-  max-width: var(--measure);
-  font-size: 1.3rem;
-  line-height: 1.45;
-  letter-spacing: -0.008em;
+  max-width: 42rem;
+  margin: 1.25rem 0 1.5rem;
 }
 
-.button {
-  display: inline-block;
+.prose {
+  max-width: 42rem;
+}
+
+/* Stays in view while the content is read. */
+.side > div {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.side h2 {
+  margin-bottom: 0.4rem;
+}
+
+.side ul + * {
   margin-top: 1.75rem;
-  padding: 0.6rem 1.1rem;
-  background: var(--blue);
-  color: var(--background);
-  font-weight: 700;
+}
+
+.side li {
+  padding: 0.2rem 0;
+}
+
+.sections a {
+  display: block;
+  margin: 0 -0.6rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  color: inherit;
   text-decoration: none;
 }
 
-.button:hover {
-  text-decoration: underline;
+.sections li {
+  padding: 0;
+}
+
+.sections a:hover {
+  background: var(--hover);
 }
 
 section {
-  margin-top: 4.5rem;
-  padding-top: 1.1rem;
-  border-top: 2px solid var(--text);
+  margin-top: 2.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
 }
 
-/* The name of the section stays in view while it is being read. */
 section > h2 {
-  position: sticky;
-  top: 1.1rem;
-  align-self: start;
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
 }
 
 article + article {
-  margin-top: 2.25rem;
-  padding-top: 2.1rem;
-  border-top: 1px solid var(--hairline);
+  margin-top: 1.75rem;
 }
 
 .entry-name {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 0.8rem;
-}
-
-h3 {
-  font-size: 1.3rem;
-  line-height: 1.3;
-  letter-spacing: -0.008em;
+  gap: 0 0.6rem;
 }
 
 .role {
@@ -150,101 +104,70 @@ h3 {
   color: var(--secondary);
 }
 
-.current {
-  color: var(--blue);
-}
-
 .achievements {
-  max-width: var(--measure);
-  margin-top: 0.8rem;
-}
-
-.achievements li {
-  position: relative;
-  padding-left: 1.3rem;
-}
-
-.achievements li + li {
+  max-width: 42rem;
   margin-top: 0.5rem;
+  padding-left: 1.1rem;
+  list-style: disc;
 }
 
-.achievements li::before {
-  content: "–" / "";
-  position: absolute;
-  left: 0;
+.achievements li::marker {
   color: var(--secondary);
 }
 
+.achievements li + li {
+  margin-top: 0.3rem;
+}
+
 .technologies {
-  max-width: var(--measure);
-  margin-top: 0.8rem;
+  max-width: 42rem;
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
 }
 
 .skills > div {
   display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
+  grid-template-columns: 11rem minmax(0, 1fr);
   column-gap: 1.5rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--hairline);
+  padding: 0.3rem 0;
 }
 
-.skills > div:first-child {
-  padding-top: 0;
-  border-top: 0;
+.not-found {
+  padding: 2.5rem var(--content-padding);
 }
 
-.prose {
-  max-width: var(--measure);
+.not-found > * + * {
+  margin-top: 0.75rem;
 }
 
-@media (max-width: 50rem) {
+@media (max-width: 52rem) {
   :root {
-    --page-padding: 1.25rem;
+    --content-padding: 1rem;
   }
 
-  body {
-    padding-bottom: 4rem;
+  main {
+    padding-bottom: 3rem;
   }
 
-  .home-link,
-  .language-switcher {
-    top: 1.1rem;
+  .opening {
+    padding-top: 1.5rem;
   }
 
-  .statement {
-    padding: 4rem 0 2rem;
+  .content {
+    padding-bottom: 0;
   }
 
-  .opening,
-  section {
-    grid-template-columns: minmax(0, 1fr);
+  .side {
+    padding: 1.75rem var(--content-padding) 0;
   }
 
-  .contact {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.2rem;
-    margin-bottom: 2rem;
+  /* The sections follow right below, so there is no need for their list. */
+  .sections {
+    display: none;
   }
 
-  .summary,
-  h3 {
-    font-size: 1.15rem;
-  }
-
-  section {
-    margin-top: 3rem;
-    padding-top: 0.8rem;
-  }
-
-  section > h2 {
-    position: static;
-    margin-bottom: 1.3rem;
-  }
-
-  article + article {
-    margin-top: 1.75rem;
-    padding-top: 1.6rem;
+  .side li {
+    padding: 0.3rem 0;
   }
 }
 

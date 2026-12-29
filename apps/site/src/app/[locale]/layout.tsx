@@ -1,4 +1,3 @@
-import { typeface } from "design/font";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -18,7 +17,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={typeface.className}>
+    <html lang={locale}>
       <body>{children}</body>
     </html>
   );

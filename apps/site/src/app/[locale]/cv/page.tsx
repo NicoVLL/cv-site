@@ -4,8 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { pageMetadata } from "@/app/page-metadata";
 import { ContactList } from "@/components/contact-list";
-import { HomeLink } from "@/components/home-link";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { SiteBar } from "@/components/site-bar";
 import { loadCv, type Cv } from "@/content/cv";
 import { cvPdfName } from "@/content/cv-pdf";
 
@@ -22,7 +21,7 @@ function Section({ name, children }: { name: SectionName; children: ReactNode })
   return (
     <section aria-labelledby={name}>
       <h2 id={name}>{t(name)}</h2>
-      <div>{children}</div>
+      {children}
     </section>
   );
 }
@@ -46,7 +45,7 @@ function Entry({
         {entry.location && <p className="secondary">{entry.location}</p>}
       </div>
       {entry.roles.map((role) => (
-        <Role key={role.period} {...role} />
+        <Role key={role.period} title={role.title} period={role.period} />
       ))}
       {entry.achievements.length > 0 && (
         <ul className="achievements">
@@ -64,11 +63,11 @@ function Entry({
   );
 }
 
-function Role({ title, period, current }: { title: string; period: string; current?: boolean }) {
+function Role({ title, period }: { title: string; period: string }) {
   return (
     <div className="role">
       <p>{title}</p>
-      <p className={current ? "current" : "period"}>{period}</p>
+      <p className="period">{period}</p>
     </div>
   );
 }
@@ -89,77 +88,96 @@ export default async function CvPage({ params }: PageProps<"/[locale]/cv">) {
   const t = await getTranslations("Cv");
   const cv = await loadCv(locale);
   const { person } = cv;
+  const sections: SectionName[] = [
+    "experience",
+    "academicProjects",
+    "education",
+    "skills",
+    "languages",
+    ...(cv.interests ? (["interests"] as const) : []),
+  ];
 
   return (
     <>
-      <HomeLink locale={locale} />
-      <LanguageSwitcher locale={locale} />
-      <main>
+      <SiteBar locale={locale} current="cv" />
+      <main className="frame">
         <header className="opening">
-          <div className="statement">
-            <h1>{person.name}</h1>
-            <p>{cv.headline}</p>
-            {cv.currentJob && <p className="now">{t("currentJob", cv.currentJob)}</p>}
-          </div>
-          <ContactList person={person} />
-          <div>
-            <p className="summary">{cv.summary}</p>
-            <a className="button" href={`/pdf/${cvPdfName(locale)}`} download>
-              {t("downloadPdf")}
-            </a>
-          </div>
+          <h1>{person.name}</h1>
+          <p className="headline">{cv.headline}</p>
+          {cv.currentJob && <p className="secondary">{t("currentJob", cv.currentJob)}</p>}
+          <p className="summary">{cv.summary}</p>
+          <a className="button" href={`/pdf/${cvPdfName(locale)}`} download>
+            {t("downloadPdf")}
+          </a>
         </header>
 
-        <Section name="experience">
-          {cv.jobs.map((job) => (
-            <Entry key={job.id} name={job.company} entry={job} />
-          ))}
-        </Section>
+        <div className="side">
+          <div>
+            <ContactList person={person} />
+            <nav className="sections" aria-label={t("sections")}>
+              <ul>
+                {sections.map((name) => (
+                  <li key={name}>
+                    <a href={`#${name}`}>{t(name)}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </div>
 
-        <Section name="academicProjects">
-          {cv.academicProjects.map((project) => (
-            <Entry
-              key={project.id}
-              name={project.name}
-              organization={project.organization}
-              entry={project}
-            />
-          ))}
-        </Section>
-
-        <Section name="education">
-          {cv.education.map((studies) => (
-            <article key={studies.id} id={studies.id}>
-              <h3>{studies.institution}</h3>
-              <Role title={studies.degree} period={studies.period} />
-            </article>
-          ))}
-        </Section>
-
-        <Section name="skills">
-          <dl className="skills">
-            {cv.skills.map((group) => (
-              <div key={group.id}>
-                <dt className="secondary">{group.name}</dt>
-                <dd>{group.items.join(", ")}</dd>
-              </div>
+        <div className="content">
+          <Section name="experience">
+            {cv.jobs.map((job) => (
+              <Entry key={job.id} name={job.company} entry={job} />
             ))}
-          </dl>
-        </Section>
-
-        <Section name="languages">
-          <ul>
-            {cv.languages.map((language) => (
-              <li key={language.id}>{`${language.name}: ${language.level}`}</li>
-            ))}
-          </ul>
-        </Section>
-
-        {cv.interests && (
-          <Section name="interests">
-            <p className="prose">{cv.interests}</p>
           </Section>
-        )}
+
+          <Section name="academicProjects">
+            {cv.academicProjects.map((project) => (
+              <Entry
+                key={project.id}
+                name={project.name}
+                organization={project.organization}
+                entry={project}
+              />
+            ))}
+          </Section>
+
+          <Section name="education">
+            {cv.education.map((studies) => (
+              <article key={studies.id} id={studies.id}>
+                <h3>{studies.institution}</h3>
+                <Role title={studies.degree} period={studies.period} />
+              </article>
+            ))}
+          </Section>
+
+          <Section name="skills">
+            <dl className="skills">
+              {cv.skills.map((group) => (
+                <div key={group.id}>
+                  <dt className="secondary">{group.name}</dt>
+                  <dd>{group.items.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+
+          <Section name="languages">
+            <ul>
+              {cv.languages.map((language) => (
+                <li key={language.id}>{`${language.name}: ${language.level}`}</li>
+              ))}
+            </ul>
+          </Section>
+
+          {cv.interests && (
+            <Section name="interests">
+              <p className="prose">{cv.interests}</p>
+            </Section>
+          )}
+        </div>
       </main>
     </>
   );
