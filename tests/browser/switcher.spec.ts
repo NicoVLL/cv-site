@@ -31,6 +31,15 @@ test("/ goes to the last language chosen", async ({ page }) => {
   await expectPage(page, "es");
 });
 
+test("browsers keep no copy of the pages, so every visit can remember the language", async ({
+  request,
+}) => {
+  // "/ goes to the last language chosen" only fails on Vercel without this.
+  for (const address of ["/es", "/en"]) {
+    expect((await request.get(address)).headers()["cache-control"]).toBe("no-store");
+  }
+});
+
 test("the choice outlives the browser session", async ({ page, context }) => {
   await page.goto("/es");
   await english(page).click();
