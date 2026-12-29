@@ -8,9 +8,14 @@
     "explanation": "There is nothing at this address.",
     "backToCv": "Go to the CV"
   },
-  "Placeholder": {
-    "title": "Nicolás Lara",
-    "status": "Site under construction",
+  "Cv": {
+    "experience": "Experience",
+    "academicProjects": "Academic projects",
+    "education": "Education",
+    "skills": "Skills",
+    "languages": "Languages",
+    "interests": "Interests",
+    "technologies": "Technologies: {list}",
     "downloadPdf": "Download test PDF"
   }
 }

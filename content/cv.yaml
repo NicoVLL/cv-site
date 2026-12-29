@@ -1,0 +1,91 @@
+# The CV: what is shown from career-record.yaml, and in which order.
+# A job without achievements shows only its company, titles and dates.
+
+headline:
+  es: Ingeniero de Software Full-Stack
+  en: Full-Stack Software Engineer
+
+summary:
+  es: >-
+    Ingeniero de software full-stack, actualmente en el equipo de integraciones de Zapping,
+    trabajando en pagos, suscripciones e integraciones con socios como Warner (HBO Max). Antes
+    trabajé de punta a punta en sistemas de gestión de pacientes y automatización de procesos en el
+    Centro Médico del Trabajador, y en productos de visión por computador en WoodTech.
+  en: >-
+    Full-stack software engineer, currently on the integrations team at Zapping, working on
+    payments, subscriptions and integrations with partners such as Warner (HBO Max). Previously
+    worked end to end on patient management and process-automation systems at Centro Médico del
+    Trabajador, and on computer vision products at WoodTech.
+
+jobs:
+  - id: zapping
+    achievements:
+      - integrations-team
+      - hbo-max
+      - support-agents
+      - email-notifications
+  - id: cmt
+    achievements:
+      - patient-systems
+      - peru-processes
+  - id: woodtech
+    achievements:
+      - vision-products
+      - log-tracking
+  - id: haulmer
+
+academicProjects:
+  - id: coil
+    achievements:
+      - green-coding
+
+education:
+  - utfsm
+
+skills:
+  - id: programming
+    items:
+      - Go
+      - Rust
+      - TypeScript / JavaScript
+      - Python
+      - C++
+      - SQL
+  - id: backend
+    items:
+      - Node.js
+      - FastAPI
+      - Redis
+      - NATS
+  - id: frontend
+    items:
+      - React
+      - Next.js
+  - id: databases
+    items:
+      - PostgreSQL
+      - MySQL
+      - YugabyteDB
+      - CockroachDB
+  - id: infrastructure
+    items:
+      - Docker
+      - Ansible
+      - nginx
+      - AWS
+      - Git
+  - id: ai
+    items:
+      - OpenCV
+
+languages:
+  - spanish
+  - english
+
+interests:
+  es: >-
+    Desarrollo web, inteligencia artificial y ciencia · Música, videojuegos, conciertos y aprender a
+    cocinar
+  en: >-
+    Web development, artificial intelligence and science · Music, video games, concerts and learning
+    to cook

@@ -3,13 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 async function expectSpanishPage(page: Page) {
   await expect(page).toHaveURL("/es");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.getByText("Sitio en construcción")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Experiencia" })).toBeVisible();
 }
 
 async function expectEnglishPage(page: Page) {
   await expect(page).toHaveURL("/en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByText("Site under construction")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
 }
 
 test.describe("browser in Spanish", () => {
