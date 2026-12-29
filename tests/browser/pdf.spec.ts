@@ -47,7 +47,7 @@ for (const [language, { link, file }] of Object.entries(languages)) {
       }
 
       // Everything else is there too, although not always in the same place.
-      const rest = await main.locator("h1 + p, header ~ * p").allInnerTexts();
+      const rest = await main.locator("h1 + p, p:not(h1 ~ p)").allInnerTexts();
       for (const line of rest.flatMap((paragraph) => paragraph.split("\n"))) {
         const part = oneLine(line).replace(/^(Tecnologías|Technologies): /, "");
         if (part !== link) expect(text).toContain(part);
@@ -84,7 +84,7 @@ for (const [language, { link, file }] of Object.entries(languages)) {
       const { styles } = await page.getTextContent();
       const fonts = Object.keys(styles).map((id) => page.commonObjs.get(id).name);
       expect(fonts.length).toBeGreaterThan(0);
-      for (const font of fonts) expect(font).toMatch(/\+SourceSans3-(Regular|Semibold)/);
+      for (const font of fonts) expect(font).toMatch(/\+AtkinsonHyperlegibleNext-(Regular|Bold)/);
     });
   });
 }
