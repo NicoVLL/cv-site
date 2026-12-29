@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pagePaths } from "@/addresses";
 import { pageMetadata } from "@/app/page-metadata";
 import { ContactList } from "@/components/contact-list";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { SiteBar } from "@/components/site-bar";
 import { loadCv } from "@/content/cv";
 import { loadHome } from "@/content/home";
 
@@ -26,30 +26,30 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      <LanguageSwitcher locale={locale} />
-      <main>
+      <SiteBar locale={locale} />
+      <main className="frame">
         <header className="opening">
-          <div className="statement">
-            <h1>{person.name}</h1>
-            <p>{home.greeting}</p>
-          </div>
-          <div className="beside-margin">
-            <p className="summary">{home.about}</p>
-            <a className="button" href={`/${locale}${pagePaths.cv}`}>
-              {t("seeCv")}
-            </a>
-          </div>
+          <h1>{person.name}</h1>
+          <p className="headline">{home.greeting}</p>
+          <p className="summary">{home.about}</p>
+          <a className="button" href={`/${locale}${pagePaths.cv}`}>
+            {t("seeCv")}
+          </a>
         </header>
 
-        <section aria-labelledby="purpose">
-          <h2 id="purpose">{t("purpose")}</h2>
-          <p className="prose">{home.purpose}</p>
-        </section>
+        <div className="content">
+          <section aria-labelledby="purpose">
+            <h2 id="purpose">{t("purpose")}</h2>
+            <p className="prose">{home.purpose}</p>
+          </section>
+        </div>
 
-        <section aria-labelledby="contact">
-          <h2 id="contact">{t("contact")}</h2>
-          <ContactList person={person} />
-        </section>
+        <div className="side">
+          <div>
+            <h2 id="contact">{t("contact")}</h2>
+            <ContactList person={person} />
+          </div>
+        </div>
       </main>
     </>
   );

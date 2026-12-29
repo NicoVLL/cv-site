@@ -2,7 +2,7 @@ import type { Cv } from "@/content/cv";
 
 export function ContactList({ person }: { person: Cv["person"] }) {
   return (
-    <ul className="contact">
+    <ul>
       <li>{person.location}</li>
       <li>
         <a href={`mailto:${person.email}`}>{person.email}</a>

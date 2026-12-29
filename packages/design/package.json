@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./font": "./font.ts",
-    "./base.css": "./base.css"
+    "./base.css": "./base.css",
+    "./top-bar": "./top-bar.tsx"
   },
   "peerDependencies": {
-    "next": "16.5.3"
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4"
   }
 }

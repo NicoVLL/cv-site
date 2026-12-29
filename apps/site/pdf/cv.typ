@@ -7,15 +7,15 @@
 #let cv = json(bytes(sys.inputs.cv))
 #let labels = json(bytes(sys.inputs.labels))
 
-#let quiet = rgb("#565d6d")
-#let blue = rgb("#1b3fd0")
+#let quiet = rgb("#5b636d")
+#let blue = rgb("#28639f")
 
 #set document(title: cv.person.name + " – CV", author: cv.person.name)
 #set page(paper: "us-letter", margin: (x: 1.8cm, top: 1.5cm, bottom: 1.3cm))
 #set text(
   font: "Atkinson Hyperlegible Next",
   size: 8.6pt,
-  fill: rgb("#15181f"),
+  fill: rgb("#1f2328"),
   lang: language,
   fallback: false,
   hyphenate: false,
@@ -28,14 +28,14 @@
 #show heading.where(level: 1): set text(size: 21pt, tracking: -0.02em)
 #show heading.where(level: 1): set block(below: 0.5em)
 #show heading.where(level: 2): it => block(above: 1.5em, below: 0.75em, width: 100%, {
-  line(length: 100%, stroke: 0.6pt + rgb("#15181f"))
+  line(length: 100%, stroke: 0.6pt + rgb("#dcdfe3"))
   v(-0.1em)
   it.body
 })
 #show heading.where(level: 3): set text(size: 10pt)
 #show heading.where(level: 3): set block(above: 1.1em, below: 0.6em)
 
-#let with-period(body, period, current: false) = [#body #h(1fr) #text(fill: if current { blue } else { quiet }, period)]
+#let with-period(body, period) = [#body #h(1fr) #text(fill: quiet, period)]
 
 #let activity(name, entry) = {
   heading(level: 3, {
@@ -47,7 +47,7 @@
     }
   })
   for role in entry.roles {
-    par(with-period(role.title, role.period, current: role.current))
+    par(with-period(role.title, role.period))
   }
   if entry.achievements.len() > 0 {
     list(..entry.achievements)

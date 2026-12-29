@@ -46,8 +46,11 @@
     },
     "packages/design": {
       "name": "design",
+      "devDependencies": {
+        "@types/react": "19.3.4",
+      },
       "peerDependencies": {
-        "next": "16.5.3",
+        "react": "19.3.1",
       },
     },
   },

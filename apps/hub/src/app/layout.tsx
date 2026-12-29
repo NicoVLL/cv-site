@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { typeface } from "design/font";
+import { TopBar } from "design/top-bar";
 import type { ReactNode } from "react";
 import "./hub.css";
 
@@ -10,8 +10,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={typeface.className}>
-      <body>{children}</body>
+    <html lang="es">
+      <body>
+        <TopBar home="https://nicolaslara.cl/es" label="Sitio" />
+        {children}
+      </body>
     </html>
   );
 }

@@ -46,8 +46,9 @@ for (const [language, { link, file }] of Object.entries(languages)) {
         position = found + part.length;
       }
 
-      // Everything else is there too, although not always in the same place.
-      const rest = await main.locator("h1 + p, p:not(h1 ~ p)").allInnerTexts();
+      // Everything else is there too, although not always in the same place. Only
+      // the page says in one line where Nicolás works now.
+      const rest = await main.locator("p").filter({ hasNotText: /^(Hoy en|Now at) / }).allInnerTexts();
       for (const line of rest.flatMap((paragraph) => paragraph.split("\n"))) {
         const part = oneLine(line).replace(/^(Tecnologías|Technologies): /, "");
         if (part !== link) expect(text).toContain(part);
@@ -56,7 +57,8 @@ for (const [language, { link, file }] of Object.entries(languages)) {
 
     test("has the same contact links as the page", async ({ page }) => {
       const onPage = await page
-        .locator("header li a")
+        .getByRole("main")
+        .locator("li a:not([href^='#'])")
         .evaluateAll((links) => links.map((anchor) => anchor.getAttribute("href")));
       expect(onPage).toHaveLength(4);
       const { pdf } = await downloadPdf(page, link);

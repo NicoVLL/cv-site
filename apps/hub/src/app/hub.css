@@ -1,7 +1,11 @@
 @import "design/base.css";
 
 main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 4rem 1.25rem;
+  padding: 2.5rem 3rem;
+}
+
+@media (max-width: 52rem) {
+  main {
+    padding: 1.5rem 1rem;
+  }
 }

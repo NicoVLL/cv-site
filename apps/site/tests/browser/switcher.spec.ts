@@ -60,6 +60,7 @@ test("the choice outlives the browser session", async ({ page, context }) => {
 
 test("the switcher works with the keyboard", async ({ page }) => {
   await page.goto("/es");
+  await page.getByRole("link", { name: "CV", exact: true }).focus();
   await page.keyboard.press("Tab");
   await expect(english(page)).toBeFocused();
   await page.keyboard.press("Enter");

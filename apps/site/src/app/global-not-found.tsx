@@ -1,9 +1,8 @@
-import { typeface } from "design/font";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { SiteBar } from "@/components/site-bar";
 import { routing } from "@/i18n/routing";
 import proxy from "@/proxy";
 import "./site.css";
@@ -16,14 +15,14 @@ export default async function NotFoundPage() {
   const t = await getTranslations("NotFound");
 
   return (
-    <html lang={locale} className={typeface.className}>
+    <html lang={locale}>
       <head>
         <title>{t("title")}</title>
       </head>
       <body>
-        <LanguageSwitcher locale={locale} />
+        <SiteBar locale={locale} />
         <main className="not-found">
-          <h1 className="statement">{t("title")}</h1>
+          <h1>{t("title")}</h1>
           <p>{t("explanation")}</p>
           <p>
             <a href={`/${locale}`}>{t("backToHome")}</a>

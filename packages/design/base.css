@@ -1,33 +1,35 @@
-/* What the Site and the Hub share: colours, type size, links and focus. */
+/*
+ * What makes the Site and the Hub look like one place, chosen in issue #29:
+ * a bar on top, a grey column with what helps to find things, and the content
+ * on a plain background, separated by thin lines.
+ *
+ * Text uses the typeface of the visitor's system. Colours are neutral. Blue
+ * means a link or, in the Hub, a shared Plan. Buttons are not blue.
+ */
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --text: #15181f;
-  --secondary: #565d6d;
-  --hairline: #d8dce5;
-  --blue: #1b3fd0;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #11141b;
-    --text: #e8eaf0;
-    --secondary: #a0a8b8;
-    --hairline: #2b303c;
-    --blue: #9fb4ff;
-  }
+  --background: light-dark(#ffffff, #1c1d1f);
+  --chrome: light-dark(#f5f6f7, #232527);
+  --text: light-dark(#1f2328, #e6e7e9);
+  --secondary: light-dark(#5b636d, #a2a8b0);
+  --hairline: light-dark(#dcdfe3, #383b40);
+  --hover: light-dark(#ebedef, #2e3134);
+  --blue: light-dark(#28639f, #7fb2ea);
+  --bar-height: 3.5rem;
+  --side-width: 16.25rem;
 }
 
 *,
-*::before {
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
   background: var(--background);
   color: var(--text);
-  font-size: 106.25%; /* 17px, and still follows the size set in the browser */
-  line-height: 1.55;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -49,6 +51,12 @@ dd {
   font-size: inherit;
 }
 
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+
 ul {
   list-style: none;
 }
@@ -59,16 +67,92 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:hover {
-  text-decoration-thickness: 2px;
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
-a:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
+.secondary {
+  color: var(--secondary);
 }
 
-::selection {
-  background: var(--blue);
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--bar-height);
+  padding: 0 1rem;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.top-bar a {
+  display: flex;
+  align-items: center;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.top-bar a:hover {
+  background: var(--hover);
+}
+
+.top-bar .brand {
+  margin-left: -0.6rem;
+  font-weight: 600;
+}
+
+.top-bar [aria-current] {
+  background: var(--hover);
+}
+
+.top-bar .end {
+  margin-left: auto;
+}
+
+.frame {
+  display: grid;
+  grid-template: "side opening" auto "side content" 1fr / var(--side-width) minmax(0, 1fr);
+  min-height: calc(100dvh - var(--bar-height));
+}
+
+.side {
+  grid-area: side;
+  padding: 1.5rem 1rem;
+  background: var(--chrome);
+  border-right: 1px solid var(--hairline);
+  font-size: 0.9375rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--text);
+  border-radius: 4px;
+  background: var(--text);
   color: var(--background);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: light-dark(#3a4048, #ffffff);
+}
+
+@media (max-width: 52rem) {
+  .frame {
+    display: block;
+  }
+
+  .side {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-size: inherit;
+  }
 }
