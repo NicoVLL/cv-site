@@ -1,4 +1,13 @@
 {
+  "LanguageSwitcher": {
+    "label": "Idioma",
+    "otherLanguage": "English"
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "explanation": "No hay nada en esta dirección.",
+    "backToCv": "Ir al CV"
+  },
   "Placeholder": {
     "title": "Nicolás Lara",
     "status": "Sitio en construcción",
