@@ -35,9 +35,9 @@ for (const [language, expected] of Object.entries(languages)) {
     string, string, string, string, string, string,
   ];
 
-  test.describe(`/${language}`, () => {
+  test.describe(`/${language}/cv`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/${language}`);
+      await page.goto(`/${language}/cv`);
     });
 
     test("says who Nicolás is, then shows every section", async ({ page }) => {
@@ -100,10 +100,16 @@ for (const [language, expected] of Object.entries(languages)) {
   });
 }
 
+test("leads back to the Home", async ({ page }) => {
+  await page.goto("/es/cv");
+  await page.getByRole("link", { name: "Inicio" }).click();
+  await expect(page).toHaveURL("/es");
+});
+
 test("both languages show the same entries", async ({ page }) => {
   // Entries carry their Career Record id, which does not depend on the language.
   async function outline(language: string) {
-    await page.goto(`/${language}`);
+    await page.goto(`/${language}/cv`);
     return page.getByRole("region").evaluateAll((sections) =>
       sections.map((section) => ({
         entries: [...section.querySelectorAll("[id]")].map(({ id }) => id),

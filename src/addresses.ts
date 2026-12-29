@@ -4,13 +4,19 @@ import type { Locale } from "next-intl";
 // links must never learn a temporary address.
 const site = "https://nicolaslara.cl";
 
-export const pageAddress = (locale: Locale) => `${site}/${locale}`;
-export const previewImageAddress = (locale: Locale) => `${pageAddress(locale)}/preview.png`;
+/** What follows the language in the address of each page. */
+export const pagePaths = { home: "", cv: "/cv" };
+export type PageName = keyof typeof pagePaths;
+
+export const pageAddress = (page: PageName, locale: Locale) =>
+  `${site}/${locale}${pagePaths[page]}`;
+export const previewImageAddress = (page: PageName, locale: Locale) =>
+  `${pageAddress(page, locale)}/preview.png`;
 export const sitemapAddress = `${site}/sitemap.xml`;
 
-/** The versions of the CV page, for search engines. `/` detects the language. */
-export const languageAlternates = {
-  es: pageAddress("es"),
-  en: pageAddress("en"),
-  "x-default": `${site}/`,
-};
+/** The versions of a page, for search engines. Without a language, it is detected. */
+export const languageAlternates = (page: PageName) => ({
+  es: pageAddress(page, "es"),
+  en: pageAddress(page, "en"),
+  "x-default": `${site}${pagePaths[page] || "/"}`,
+});

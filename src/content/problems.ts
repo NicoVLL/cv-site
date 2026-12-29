@@ -176,28 +176,43 @@ function checkReferences(careerRecord: unknown, cv: unknown, report: Report) {
   }
 }
 
-/** Reads the text of both files, or throws a `ContentError` with every problem in them. */
-export function parseContent(sources: { careerRecord: string; cv: string }) {
+const homeFile = fields({ greeting: translated, about: translated, purpose: translated });
+
+/** Runs checks on files, and throws a `ContentError` with every problem they report. */
+function collectProblems<Content>(read: (report: Report) => Content) {
   const problems: string[] = [];
   const report: Report = (where, problem) => problems.push(`${where}: ${problem}`);
-
-  function parse(name: string, source: string, check: Check): unknown {
-    let content: unknown;
-    try {
-      content = Bun.YAML.parse(source);
-    } catch (error) {
-      report(name, `is not valid YAML: ${error instanceof Error ? error.message : error}`);
-      return undefined;
-    }
-    check(content, name, report);
-    return content;
-  }
-
-  const careerRecord = parse("career-record.yaml", sources.careerRecord, careerRecordFile);
-  const cv = parse("cv.yaml", sources.cv, cvFile);
-  // If a file could not be read, every reference would look wrong.
-  if (isFields(careerRecord) && isFields(cv)) checkReferences(careerRecord, cv, report);
-
+  const content = read(report);
   if (problems.length > 0) throw new ContentError(problems);
-  return { careerRecord, cv };
+  return content;
 }
+
+function parseFile(name: string, source: string, check: Check, report: Report): unknown {
+  let content: unknown;
+  try {
+    content = Bun.YAML.parse(source);
+  } catch (error) {
+    report(name, `is not valid YAML: ${error instanceof Error ? error.message : error}`);
+    return undefined;
+  }
+  check(content, name, report);
+  return content;
+}
+
+/** Reads the text of both files of the CV. */
+export function parseContent(sources: { careerRecord: string; cv: string }) {
+  return collectProblems((report) => {
+    const careerRecord = parseFile("career-record.yaml", sources.careerRecord, careerRecordFile, report);
+    const cv = parseFile("cv.yaml", sources.cv, cvFile, report);
+    // If a file could not be read, every reference would look wrong.
+    if (isFields(careerRecord) && isFields(cv)) checkReferences(careerRecord, cv, report);
+    return { careerRecord, cv };
+  });
+}
+
+/** Reads the text of the Home's file. */
+export const parseHome = (source: string) =>
+  collectProblems((report) => parseFile("home.yaml", source, homeFile, report)) as Record<
+    "greeting" | "about" | "purpose",
+    Record<"es" | "en", string>
+  >;

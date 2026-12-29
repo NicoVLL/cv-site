@@ -2,9 +2,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const languages = ["es", "en"] as const;
-const addresses = languages.flatMap((language) => [`/${language}`, `/${language}/unknown`]);
+const addresses = languages.flatMap((language) => [
+  `/${language}`,
+  `/${language}/cv`,
+  `/${language}/unknown`,
+]);
 
 const currentJob = { es: "Hoy en Zapping, desde ago 2026", en: "Now at Zapping, since Aug 2026" };
+const seeCv = { es: "Ver mi CV", en: "See my CV" };
 const headline = { es: "Ingeniero de Software Full-Stack", en: "Full-Stack Software Engineer" };
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -43,8 +48,14 @@ for (const [device, viewport] of [
     test.use({ viewport });
 
     for (const language of languages) {
-      test(`/${language} says who Nicolás is without scrolling`, async ({ page }) => {
+      test(`/${language} leads to the CV without scrolling`, async ({ page }) => {
         await page.goto(`/${language}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole("link", { name: seeCv[language] })).toBeInViewport({ ratio: 1 });
+      });
+
+      test(`/${language}/cv says who Nicolás is without scrolling`, async ({ page }) => {
+        await page.goto(`/${language}/cv`);
         for (const text of [
           page.getByRole("heading", { level: 1 }),
           page.getByText(headline[language], { exact: true }),

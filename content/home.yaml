@@ -1,0 +1,24 @@
+# The Home: who Nicolás is and what this place is for, in Spanish (es) and English (en).
+# Contact details come from career-record.yaml.
+
+# Goes right under the name, in large type, so keep it short.
+greeting:
+  es: Soy ingeniero de software.
+  en: I’m a software engineer.
+
+about:
+  es: >-
+    Hoy trabajo en pagos e integraciones en Zapping. Fuera del trabajo me gustan la música, los
+    videojuegos y los conciertos, y estoy aprendiendo a cocinar.
+  en: >-
+    These days I work on payments and integrations at Zapping. Outside work I like music, video
+    games and concerts, and I’m learning to cook.
+
+# Goes beside the title "Este sitio" / "This site".
+purpose:
+  es: >-
+    Es mi espacio personal: aquí voy reuniendo, de a poco, lo que necesito para mi vida y
+    mi trabajo.
+  en: >-
+    It’s my personal space: little by little, I’m gathering here what I need for my life and
+    my work.

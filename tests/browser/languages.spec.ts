@@ -3,13 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 async function expectSpanishPage(page: Page) {
   await expect(page).toHaveURL("/es");
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.getByRole("heading", { name: "Experiencia" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Este sitio" })).toBeVisible();
 }
 
 async function expectEnglishPage(page: Page) {
   await expect(page).toHaveURL("/en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This site" })).toBeVisible();
 }
 
 test.describe("browser in Spanish", () => {
@@ -48,6 +48,15 @@ test.describe("browser in German", () => {
   test("/ goes to the English page", async ({ page }) => {
     await page.goto("/");
     await expectEnglishPage(page);
+  });
+});
+
+test.describe("an address without a language", () => {
+  test.use({ locale: "es-CL" });
+
+  test("/cv goes to the CV in the visitor's language", async ({ page }) => {
+    await page.goto("/cv");
+    await expect(page).toHaveURL("/es/cv");
   });
 });
 

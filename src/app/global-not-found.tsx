@@ -26,7 +26,7 @@ export default async function NotFoundPage() {
           <h1 className="statement">{t("title")}</h1>
           <p>{t("explanation")}</p>
           <p>
-            <a href={`/${locale}`}>{t("backToCv")}</a>
+            <a href={`/${locale}`}>{t("backToHome")}</a>
           </p>
         </main>
       </body>

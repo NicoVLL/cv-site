@@ -19,9 +19,9 @@ async function downloadPdf(page: Page, link: string) {
 }
 
 for (const [language, { link, file }] of Object.entries(languages)) {
-  test.describe(`the CV PDF of /${language}`, () => {
+  test.describe(`the CV PDF of /${language}/cv`, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/${language}`);
+      await page.goto(`/${language}/cv`);
     });
 
     test("is one page with a recognisable name", async ({ page }) => {

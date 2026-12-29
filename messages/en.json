@@ -6,7 +6,12 @@
   "NotFound": {
     "title": "Page not found",
     "explanation": "There is nothing at this address.",
-    "backToCv": "Go to the CV"
+    "backToHome": "Go to the home page"
+  },
+  "Home": {
+    "seeCv": "See my CV",
+    "purpose": "This site",
+    "contact": "Contact"
   },
   "Cv": {
     "currentJob": "Now at {company}, since {since}",
@@ -18,5 +23,8 @@
     "interests": "Interests",
     "technologies": "Technologies: {list}",
     "downloadPdf": "Download CV as PDF"
+  },
+  "HomeLink": {
+    "home": "Home"
   }
 }

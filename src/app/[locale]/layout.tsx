@@ -1,7 +1,6 @@
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { routing } from "@/i18n/routing";
 import { siteFont } from "../font";
 import "../site.css";
@@ -20,10 +19,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} className={siteFont.className}>
-      <body>
-        <LanguageSwitcher locale={locale} />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

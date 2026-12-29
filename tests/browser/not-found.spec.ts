@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const texts = {
-  es: { title: "Página no encontrada", backToCv: "Ir al CV" },
-  en: { title: "Page not found", backToCv: "Go to the CV" },
+  es: { title: "Página no encontrada", backToHome: "Ir al inicio" },
+  en: { title: "Page not found", backToHome: "Go to the home page" },
 };
 
 async function expectNotFound(page: Page, address: string, locale: "es" | "en") {
@@ -12,7 +12,7 @@ async function expectNotFound(page: Page, address: string, locale: "es" | "en") 
   await expect(page).toHaveTitle(texts[locale].title);
   await expect(page.getByRole("heading", { name: texts[locale].title })).toBeVisible();
 
-  await page.getByRole("link", { name: texts[locale].backToCv }).click();
+  await page.getByRole("link", { name: texts[locale].backToHome }).click();
   await expect(page).toHaveURL(`/${locale}`);
 }
 

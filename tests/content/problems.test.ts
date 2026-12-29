@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { loadCv, resolveCv } from "../../src/content/cv";
+import { loadHome, resolveHome } from "../../src/content/home";
 import { ContentError } from "../../src/content/problems";
 
 const careerRecord = `
@@ -173,4 +174,27 @@ test("reports every problem at once, also in the message", () => {
 
 test.each(["es", "en"] as const)("the real content is valid in %s", async (language) => {
   expect((await loadCv(language)).person.name).toBe("Nicolás Lara Lara");
+});
+
+test("reports every problem of the Home at once", () => {
+  const home = `
+greeting: { es: Hola., en: "" }
+about: { es: Hago pan., en: I bake. }
+porpose: { es: Comer., en: To eat. }
+`;
+  try {
+    resolveHome(home, "es");
+    throw new Error("The problems were not reported");
+  } catch (error) {
+    if (!(error instanceof ContentError)) throw error;
+    expect(error.problems).toEqual([
+      "home.yaml > greeting > en: the English text is missing or empty",
+      "home.yaml > purpose: is missing or empty",
+      'home.yaml: has an unknown field, "porpose"',
+    ]);
+  }
+});
+
+test.each(["es", "en"] as const)("the real Home is valid in %s", async (language) => {
+  expect((await loadHome(language)).greeting).not.toBeEmpty();
 });
