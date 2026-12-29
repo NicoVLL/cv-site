@@ -145,6 +145,12 @@ a {
 }
 
 @media (max-width: 52rem) {
+  /* Easy to tap. */
+  .top-bar a,
+  .button {
+    min-height: 2.75rem;
+  }
+
   .frame {
     display: block;
   }
