@@ -10,6 +10,7 @@
     "build": "bun run build:pdf && bun --bun next build",
     "start": "bun --bun next start",
     "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit",
+    "test:content": "bun test ./tests/content",
     "test": "bun --bun playwright test"
   },
   "dependencies": {
