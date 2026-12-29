@@ -16,6 +16,6 @@
     "languages": "Languages",
     "interests": "Interests",
     "technologies": "Technologies: {list}",
-    "downloadPdf": "Download test PDF"
+    "downloadPdf": "Download CV as PDF"
   }
 }

@@ -2,6 +2,7 @@ import { useTranslations, type Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { loadCv, type Cv } from "@/content/cv";
+import { cvPdfName } from "@/content/cv-pdf";
 
 type SectionName =
   | "experience"
@@ -84,7 +85,7 @@ export default async function CvPage({ params }: PageProps<"/[locale]">) {
           ))}
         </ul>
         <p>
-          <a href="/pdf/test.pdf" download>
+          <a href={`/pdf/${cvPdfName(locale)}`} download>
             {t("downloadPdf")}
           </a>
         </p>

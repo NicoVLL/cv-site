@@ -3,7 +3,7 @@
 My personal website. It starts with my CV, in Spanish and English, and will grow from there.
 
 The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`. For now the
-Site shows the CV without its final design, and a test PDF.
+Site shows the CV without its final design, and offers it as a one-page PDF.
 
 ## Install
 
@@ -23,7 +23,7 @@ bun run dev      # development server at http://localhost:3000
 To run the production Site:
 
 ```sh
-bun run build    # generates the PDF, then builds the Site
+bun run build    # generates the PDFs, then builds the Site
 bun run start    # serves it at http://localhost:3000
 ```
 
@@ -61,6 +61,7 @@ with Bun 1.4.x; do not add `engines.node` to `package.json`, which makes Vercel 
   `src/content/problems.ts` checks them first; any mistake stops the build with a list of all of them.
 - `src/app/`: pages. `src/proxy.ts` sends `/` to the visitor's language.
 - `messages/`: interface labels, one file per language.
-- `pdf/`: Typst template, its data and font. `pdf/build.ts` writes to `public/pdf/`, which is not
-  committed.
+- `pdf/`: Typst template and fonts of the CV PDF. `pdf/build.ts` fills it in with the CV in each
+  language and writes to `public/pdf/`, which is not committed. If a PDF is not exactly one page, the
+  build fails.
 - `tests/content/`: content module tests. `tests/browser/`: browser tests.
