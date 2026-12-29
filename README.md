@@ -61,6 +61,7 @@ with Bun 1.4.x; do not add `engines.node` to `package.json`, which makes Vercel 
   `src/content/problems.ts` checks them first; any mistake stops the build with a list of all of them.
 - `src/app/`: pages. `src/proxy.ts` sends `/` to the visitor's language.
 - `src/app/site.css`: the design, "Una tinta", explained in issue #8. `src/fonts/`: its typeface.
+- `src/addresses.ts`: the Site's public addresses, for search engines and shared links.
 - `messages/`: interface labels, one file per language.
 - `pdf/`: Typst template and fonts of the CV PDF. `pdf/build.ts` fills it in with the CV in each
   language and writes to `public/pdf/`, which is not committed. If a PDF is not exactly one page, the

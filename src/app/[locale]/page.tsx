@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { useTranslations, type Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { languageAlternates, pageAddress, previewImageAddress } from "@/addresses";
 import { loadCv, type Cv } from "@/content/cv";
 import { cvPdfName } from "@/content/cv-pdf";
 
@@ -61,6 +63,27 @@ function Entry({
       )}
     </article>
   );
+}
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const locale = (await params).locale as Locale;
+  const { person, headline, summary } = await loadCv(locale);
+  const title = `${person.name} – ${headline}`;
+
+  return {
+    title,
+    description: summary,
+    alternates: { canonical: pageAddress(locale), languages: languageAlternates },
+    openGraph: {
+      type: "website",
+      url: pageAddress(locale),
+      title,
+      description: summary,
+      locale: { es: "es_CL", en: "en_US" }[locale],
+      images: { url: previewImageAddress(locale), width: 1200, height: 630, alt: title },
+    },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export default async function CvPage({ params }: PageProps<"/[locale]">) {
