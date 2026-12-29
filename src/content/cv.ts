@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { parseContent } from "./problems";
 
 export type Language = "es" | "en";
 
@@ -52,22 +53,20 @@ interface CvSelection {
 
 const present: Translated = { es: "actualidad", en: "Present" };
 
-function notInRecord(id: string): Error {
-  return new Error(`The CV selects "${id}", which is not in the Career Record`);
-}
-
-function find<Entry extends { id: string }>(entries: Entry[], id: string): Entry {
-  const entry = entries.find((candidate) => candidate.id === id);
-  if (!entry) throw notInRecord(id);
-  return entry;
-}
+// The content has been checked by now, so every selected id exists.
+const find = <Entry extends { id: string }>(entries: Entry[], id: string) =>
+  entries.find((entry) => entry.id === id) as Entry;
 
 export type Cv = ReturnType<typeof resolveCv>;
 
-/** Turns the text of both files into the CV resolved for one language. */
+/**
+ * Turns the text of both files into the CV resolved for one language, or throws
+ * a `ContentError` that lists every problem in them.
+ */
 export function resolveCv(sources: { careerRecord: string; cv: string }, language: Language) {
-  const record = Bun.YAML.parse(sources.careerRecord) as CareerRecord;
-  const cv = Bun.YAML.parse(sources.cv) as CvSelection;
+  const content = parseContent(sources);
+  const record = content.careerRecord as CareerRecord;
+  const cv = content.cv as CvSelection;
 
   const monthFormat = new Intl.DateTimeFormat(language, {
     month: "short",
@@ -124,7 +123,6 @@ export function resolveCv(sources: { careerRecord: string; cv: string }, languag
     }),
     skills: cv.skills.map(({ id, items }) => {
       const group = find(record.skills, id);
-      for (const item of items) if (!group.items.includes(item)) throw notInRecord(item);
       return { id, name: group.name[language], items };
     }),
     languages: cv.languages.map((id) => {

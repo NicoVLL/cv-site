@@ -58,6 +58,7 @@ with Bun 1.4.x; do not add `engines.node` to `package.json`, which makes Vercel 
 - `content/career-record.yaml`: every fact, in Spanish and English. `content/cv.yaml`: what the CV
   shows, and in which order.
 - `src/content/cv.ts`: turns both files into the CV in one language. Nothing else reads them.
+  `src/content/problems.ts` checks them first; any mistake stops the build with a list of all of them.
 - `src/app/`: pages. `src/proxy.ts` sends `/` to the visitor's language.
 - `messages/`: interface labels, one file per language.
 - `pdf/`: Typst template, its data and font. `pdf/build.ts` writes to `public/pdf/`, which is not
