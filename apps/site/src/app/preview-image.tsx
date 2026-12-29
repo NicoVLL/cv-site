@@ -5,7 +5,7 @@ import { ImageResponse } from "next/og";
 // Copies of the typeface in a kind of file that ImageResponse reads. The CV PDF uses them too.
 const loadFont = (weight: 400 | 700) =>
   readFile(
-    join(process.cwd(), "src/fonts/atkinson-hyperlegible-next", `latin-${weight}.ttf`),
+    join(process.cwd(), "../../packages/design/fonts/atkinson-hyperlegible-next", `latin-${weight}.ttf`),
   ).then((data) => ({ name: "Atkinson Hyperlegible Next", data, weight }));
 
 /** The image shown when a link is shared: the page's opening statement on a plain background. */

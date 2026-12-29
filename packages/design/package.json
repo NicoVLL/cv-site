@@ -1,0 +1,12 @@
+{
+  "name": "design",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./font": "./font.ts",
+    "./base.css": "./base.css"
+  },
+  "peerDependencies": {
+    "next": "16.5.3"
+  }
+}

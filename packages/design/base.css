@@ -1,0 +1,74 @@
+/* What the Site and the Hub share: colours, type size, links and focus. */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --text: #15181f;
+  --secondary: #565d6d;
+  --hairline: #d8dce5;
+  --blue: #1b3fd0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #11141b;
+    --text: #e8eaf0;
+    --secondary: #a0a8b8;
+    --hairline: #2b303c;
+    --blue: #9fb4ff;
+  }
+}
+
+*,
+*::before {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  color: var(--text);
+  font-size: 106.25%; /* 17px, and still follows the size set in the browser */
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--blue);
+  color: var(--background);
+}

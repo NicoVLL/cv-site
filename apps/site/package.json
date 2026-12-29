@@ -1,0 +1,32 @@
+{
+  "name": "site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run build:pdf && bun --bun next dev",
+    "build:pdf": "bun pdf/build.ts",
+    "build": "bun run build:pdf && bun --bun next build",
+    "start": "bun --bun next start",
+    "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit",
+    "test:content": "bun test ./tests/content",
+    "test": "bun --bun playwright test"
+  },
+  "dependencies": {
+    "design": "workspace:*",
+    "next": "16.5.3",
+    "next-intl": "4.17.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
+    "@playwright/test": "1.66.1",
+    "@types/bun": "1.4.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2",
+    "unpdf": "3.1.0"
+  }
+}

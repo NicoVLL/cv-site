@@ -1,3 +1,4 @@
+import { typeface } from "design/font";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
@@ -5,7 +6,6 @@ import { NextRequest } from "next/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { routing } from "@/i18n/routing";
 import proxy from "@/proxy";
-import { siteFont } from "./font";
 import "./site.css";
 
 // Next.js serves this page for every address without a route. Calling notFound()
@@ -16,7 +16,7 @@ export default async function NotFoundPage() {
   const t = await getTranslations("NotFound");
 
   return (
-    <html lang={locale} className={siteFont.className}>
+    <html lang={locale} className={typeface.className}>
       <head>
         <title>{t("title")}</title>
       </head>

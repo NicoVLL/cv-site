@@ -26,4 +26,5 @@ jobs:
       - run: bun run test:content
       - run: bun run build
       - run: bun --bun playwright install --with-deps --only-shell chromium
+        working-directory: apps/site
       - run: bun run test
