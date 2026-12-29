@@ -48,6 +48,11 @@ bun --bun playwright install --only-shell chromium
 Use these scripts, not a plain `bun test`: the browser tests use Playwright's runner. GitHub Actions
 runs the same checks on every pull request.
 
+## Deploy
+
+Vercel publishes `main` and gives every pull request a preview. `vercel.json` makes it serve the Site
+with Bun 1.4.x; do not add `engines.node` to `package.json`, which makes Vercel go back to Node.
+
 ## Where things are
 
 - `content/career-record.yaml`: every fact, in Spanish and English. `content/cv.yaml`: what the CV
