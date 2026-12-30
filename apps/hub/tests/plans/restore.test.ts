@@ -40,7 +40,8 @@ const inBackup = (command: string, env: Record<string, string> = {}) => [
   ...Object.entries(env).flatMap(([name, value]) => ["--env", `${name}=${value}`]),
   ...["hub-backup", command],
 ];
-const inServer = "postgres://postgres:password@localhost/hub";
+// As in Neon, whoever owns the database is not a superuser.
+const inServer = "postgres://owner:password@localhost/hub";
 const sql = (query: string, database = "hub") =>
   succeed(["docker", "exec", server, "psql", "-U", "postgres", "-d", database, "-qAtc", query]);
 const migrate = () =>
@@ -53,13 +54,17 @@ beforeAll(async () => {
   await succeed(["docker", "build", "--quiet", "--tag", "hub-backup", backup]);
   server = await succeed([
     ...["docker", "run", "--rm", "--detach", "--publish", "127.0.0.1::5432"],
-    ...["--env", "POSTGRES_PASSWORD=password", "--env", "POSTGRES_DB=hub", "hub-backup"],
+    ...["--env", "POSTGRES_PASSWORD=password", "--env", "POSTGRES_DB=hub"],
+    // Otherwise it would not ask for passwords from its own computer.
+    ...["--env", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256", "hub-backup"],
     ...["docker-entrypoint.sh", "postgres"],
   ]);
   const address = await succeed(["docker", "port", server, "5432"]);
-  url = `postgres://postgres:password@${address}/hub`;
+  url = `postgres://owner:password@${address}/hub`;
   // It starts twice, and only the second time listens to the network.
   while ((await run(["docker", "exec", server, "pg_isready", "-h", "localhost"])).code !== 0) await Bun.sleep(200);
+  await sql("create role owner login createrole password 'password'", "postgres");
+  await sql("alter database hub owner to owner", "postgres");
   await migrate();
   key = await succeed(inBackup("new-key"));
   copies = await succeed(inBackup("allow-copies"), { input: `${inServer}\n` });
@@ -102,7 +107,7 @@ test("a lost database comes back from its copy, and the Hub goes on where it was
   expect(await Bun.file(join(folder, "hub.dump.age")).text()).not.toContain("PGDMP");
 
   await sql("drop database hub with (force)", "postgres");
-  await sql("create database hub", "postgres");
+  await sql("create database hub owner owner", "postgres");
   await succeed(inBackup("restore-copy", { KEY: key, DATABASE_URL: inServer }));
   // As the next deployment does.
   await migrate();
@@ -117,7 +122,7 @@ test("a lost database comes back from its copy, and the Hub goes on where it was
 }, 60_000);
 
 test("a copy is not restored over a database that has something", async () => {
-  await sql("create database other", "postgres");
+  await sql("create database other owner owner", "postgres");
   await sql("create table precious (id int)", "other");
   await succeed(inBackup("make-copy", { DATABASE_URL: copies }));
   const restore = inBackup("restore-copy", { KEY: key, DATABASE_URL: inServer.replace("/hub", "/other") });
@@ -136,6 +141,19 @@ test("another key does not open the copies", async () => {
 
 test("a copy that cannot be made fails, so it is noticed", async () => {
   expect((await run(inBackup("make-copy", { DATABASE_URL: copies.replace("/hub", "/lost") }))).code).not.toBe(0);
+}, 60_000);
+
+test("access is given with whatever Neon copies, or not at all", async () => {
+  const pasted = [`psql '${inServer}'`, `# Recommended\nDATABASE_URL="${inServer}"\nPGUSER=owner`];
+  for (const input of pasted) {
+    copies = await succeed(inBackup("allow-copies"), { input: `${input}\r\n` });
+    await succeed(inBackup("make-copy", { DATABASE_URL: copies }));
+  }
+  for (const input of ["", "something else\n", `${inServer.replace("password", "wrong")}\n`]) {
+    const attempt = await run(inBackup("allow-copies"), { input });
+    expect(attempt.code).not.toBe(0);
+    expect(attempt.out).toBe("");
+  }
 }, 60_000);
 
 test("whoever makes the copies cannot change or delete anything", async () => {
