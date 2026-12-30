@@ -4,17 +4,22 @@ import type { Member } from "./members";
 /** A day of the calendar, such as "2027-03-14". They sort as text. */
 export type Day = string;
 
-export interface PlanDetails {
+export interface IdeaDetails {
   title: string;
+  place: string | null;
+  mapUrl: string | null;
+  notes: string | null;
+}
+
+export interface PlanDate {
   firstDay: Day;
   /** The same as the first one unless the Plan lasts several days. */
   lastDay: Day;
   /** When it starts on the first day, such as "20:30". */
   time: string | null;
-  place: string | null;
-  mapUrl: string | null;
-  notes: string | null;
 }
+
+export type PlanDetails = IdeaDetails & PlanDate;
 
 /** A Member, as the others see them. */
 export interface Person {
@@ -22,7 +27,7 @@ export interface Person {
   name: string;
 }
 
-export interface Plan extends PlanDetails {
+interface Shareable {
   id: string;
   creator: Person;
   /** Everyone else who sees it, by name. */
@@ -31,12 +36,18 @@ export interface Plan extends PlanDetails {
   isCreator: boolean;
 }
 
+export type Plan = PlanDetails & Shareable;
+
+const noDate = { firstDay: null, lastDay: null, time: null };
+/** Something to do someday: what a Plan is before it has a date. */
+export type Idea = IdeaDetails & typeof noDate & Shareable;
+
 /** Whoever is asking. Nothing here answers without knowing it. */
 type Asker = Pick<Member, "id">;
 
 /**
- * Who sees and edits a Plan, and who deletes it and decides who sees it
- * (ADR-0005). In every query below, $1 is whoever is asking. A Role never
+ * Who sees and edits a Plan or an Idea, and who deletes it and decides who sees
+ * it (ADR-0005). In every query below, $1 is whoever is asking. A Role never
  * counts, not even the Administrator's.
  */
 const isCreator = "plan.creator_id = $1";
@@ -78,15 +89,27 @@ export async function pastPlans(asker: Asker, today: Day) {
   return rows;
 }
 
-/** Undefined both when it does not exist and when the asker may not see it. */
-export async function findPlan(asker: Asker, id: string): Promise<Plan | undefined> {
+/** The Ideas that have no date yet, starting with the latest. */
+export async function pendingIdeas(asker: Asker) {
+  const { rows } = await pool.query<Idea>(`${select} and first_day is null order by created_at desc`, [asker.id]);
+  return rows;
+}
+
+/** A Plan or an Idea. Undefined both when it does not exist and when the asker may not see it. */
+export async function findPlan(asker: Asker, id: string): Promise<Plan | Idea | undefined> {
   // As text, because the id comes from an address and may be anything.
-  const { rows } = await pool.query<Plan>(`${select} and id::text = $2`, [asker.id, id]);
+  const { rows } = await pool.query<Plan | Idea>(`${select} and id::text = $2`, [asker.id, id]);
   return rows[0];
 }
 
 /** Only its creator sees it, unless it says who else does. */
-export async function createPlan(asker: Asker, plan: PlanDetails, sharedWith: string[] = []) {
+export const createPlan = (asker: Asker, plan: PlanDetails, sharedWith?: string[]) => create(asker, plan, sharedWith);
+
+/** Only its creator sees it, unless it says who else does. */
+export const createIdea = (asker: Asker, idea: IdeaDetails, sharedWith?: string[]) =>
+  create(asker, { ...idea, ...noDate }, sharedWith);
+
+async function create(asker: Asker, plan: PlanDetails | (IdeaDetails & typeof noDate), sharedWith: string[] = []) {
   const { rows } = await pool.query<{ id: string }>(
     `with created as (
        insert into plan (creator_id, title, first_day, last_day, time, place, map_url, notes)
@@ -112,7 +135,27 @@ export async function editPlan(asker: Asker, id: string, plan: PlanDetails) {
   return rowCount === 1;
 }
 
-/** Whether there was such a Plan and the asker could delete it. */
+/** Whether there was such an Idea and the asker could edit it. If someone has just given it a date, it stays. */
+export async function editIdea(asker: Asker, id: string, { title, place, mapUrl, notes }: IdeaDetails) {
+  const { rowCount } = await pool.query(
+    `update plan set title = $2, place = $3, map_url = $4, notes = $5
+     where ${isVisible} and id::text = $6`,
+    [asker.id, title, place, mapUrl, notes, id],
+  );
+  return rowCount === 1;
+}
+
+/** Turns an Idea into a Plan. Whether there was such an Idea, still with no date, and the asker could edit it. */
+export async function giveDate(asker: Asker, id: string, { firstDay, lastDay, time }: PlanDate) {
+  const { rowCount } = await pool.query(
+    `update plan set first_day = $2, last_day = $3, time = $4
+     where ${isVisible} and first_day is null and id::text = $5`,
+    [asker.id, firstDay, lastDay, time, id],
+  );
+  return rowCount === 1;
+}
+
+/** Whether there was such a Plan or Idea and the asker could delete it. */
 export async function deletePlan(asker: Asker, id: string) {
   const { rowCount } = await pool.query(`delete from plan where ${isCreator} and id::text = $2`, [asker.id, id]);
   return rowCount === 1;
@@ -154,7 +197,7 @@ export async function stopSharingPlan(asker: Asker, id: string, person: string) 
   return rowCount === 1;
 }
 
-const values = (plan: PlanDetails) => [
+const values = (plan: PlanDetails | (IdeaDetails & typeof noDate)) => [
   plan.title,
   plan.firstDay,
   plan.lastDay,

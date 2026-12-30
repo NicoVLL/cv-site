@@ -63,6 +63,8 @@ const dinner = {
   mapUrl: "https://maps.app.goo.gl/example",
   notes: "Book a table.\nBring the jacket.",
 };
+const museum = { title: "Museum", place: "Quinta Normal", mapUrl: "https://maps.app.goo.gl/museum", notes: "Closed on Mondays." };
+const picnic = { title: "Picnic", place: null, mapUrl: null, notes: null };
 const trip = {
   title: "Trip",
   firstDay: "2027-03-30",
@@ -105,6 +107,20 @@ describe.each(["member", "administrator"] as const)("another person, as %s,", (r
     expect(await plans.stopSharingPlan(other, id, other.id)).toBe(false);
     expect(await plans.findPlan(eva, id)).toMatchObject({ id, ...dinner });
   });
+
+  test("neither sees nor changes an Idea, even knowing which one it is", async () => {
+    const [eva, other] = [await someone(), await someone(role)];
+    const id = await plans.createIdea(eva, museum);
+
+    expect(await plans.findPlan(other, id)).toBeUndefined();
+    expect(await plans.pendingIdeas(other)).toEqual([]);
+    expect(await plans.editIdea(other, id, picnic)).toBe(false);
+    expect(await plans.giveDate(other, id, { firstDay: "2027-03-14", lastDay: "2027-03-14", time: null })).toBe(false);
+    expect(await plans.deletePlan(other, id)).toBe(false);
+    expect(await plans.sharePlan(other, id, other.id)).toBe(false);
+    expect(await plans.stopSharingPlan(other, id, other.id)).toBe(false);
+    expect(await plans.findPlan(eva, id)).toMatchObject({ id, ...museum, firstDay: null });
+  });
 });
 
 test("a new Plan is only its creator's", async () => {
@@ -130,6 +146,26 @@ describe("someone it is shared with", () => {
     expect(await plans.stopSharingPlan(iris, id, iris.id)).toBe(false);
     // Editing it does not change who sees it, nor whose it is.
     expect(await plans.findPlan(eva, id)).toMatchObject({ title: "Late dinner", isCreator: true, sharedWith: [iris] });
+  });
+
+  test("sees and edits an Idea, but does not delete it or change who sees it", async () => {
+    const [eva, iris, noa] = [await someone(), await someone("member", "Iris"), await someone("member", "Noa")];
+    const id = await plans.createIdea(eva, museum);
+    expect(await plans.sharePlan(eva, id, iris.id)).toBe(true);
+
+    expect(await plans.pendingIdeas(iris)).toMatchObject([{ ...museum, isCreator: false, creator: eva, sharedWith: [iris] }]);
+    expect(await plans.editIdea(iris, id, picnic)).toBe(true);
+
+    expect(await plans.deletePlan(iris, id)).toBe(false);
+    expect(await plans.sharePlan(iris, id, noa.id)).toBe(false);
+    expect(await plans.stopSharingPlan(iris, id, iris.id)).toBe(false);
+    expect(await plans.findPlan(eva, id)).toMatchObject({ ...picnic, isCreator: true, sharedWith: [iris] });
+
+    expect(await plans.stopSharingPlan(eva, id, iris.id)).toBe(true);
+    expect(await plans.pendingIdeas(iris)).toEqual([]);
+    expect(await plans.editIdea(iris, id, museum)).toBe(false);
+    expect(await plans.deletePlan(eva, id)).toBe(true);
+    expect(await plans.pendingIdeas(eva)).toEqual([]);
   });
 
   test("no longer reaches it once it stops being shared", async () => {
@@ -176,11 +212,63 @@ test("a Member can share with whoever has entered, and learns only their names",
   expect(people.map(({ id }) => id)).not.toContain(pending.id);
 });
 
+test("an Idea comes back as it was written, with no date, and only for its creator", async () => {
+  const eva = await someone();
+  const id = await plans.createIdea(eva, museum);
+  expect(await plans.findPlan(eva, id)).toMatchObject({ id, ...museum, firstDay: null, isCreator: true, sharedWith: [] });
+  expect(titles(await plans.pendingIdeas(eva))).toEqual(["Museum"]);
+});
+
+test("giving an Idea a date turns it into a Plan with the same details and people", async () => {
+  const [eva, iris] = [await someone(), await someone("member", "Iris")];
+  const id = await plans.createIdea(eva, museum, [iris.id]);
+  const date = { firstDay: "2027-03-14", lastDay: "2027-03-15", time: "11:00" };
+  // Whoever it is shared with can do it too, and nobody has to accept it.
+  expect(await plans.giveDate(iris, id, date)).toBe(true);
+
+  for (const person of [eva, iris]) {
+    expect(await plans.findPlan(person, id)).toMatchObject({ id, ...museum, ...date, creator: eva, sharedWith: [iris] });
+    expect(titles(await plans.upcomingPlans(person, "2027-01-01"))).toEqual(["Museum"]);
+    expect(await plans.pendingIdeas(person)).toEqual([]);
+  }
+});
+
+test("a date is only given once, so nobody moves a Plan believing it is still an Idea", async () => {
+  const eva = await someone();
+  const id = await plans.createIdea(eva, museum);
+  const date = { firstDay: "2027-03-14", lastDay: "2027-03-14", time: null };
+  await plans.giveDate(eva, id, date);
+  expect(await plans.giveDate(eva, id, { ...date, firstDay: "2027-05-01", lastDay: "2027-05-01" })).toBe(false);
+  expect(await plans.findPlan(eva, id)).toMatchObject(date);
+});
+
+test("editing an Idea that someone just gave a date keeps the date", async () => {
+  const eva = await someone();
+  const id = await plans.createIdea(eva, museum);
+  const date = { firstDay: "2027-03-14", lastDay: "2027-03-14", time: "11:00" };
+  await plans.giveDate(eva, id, date);
+  expect(await plans.editIdea(eva, id, picnic)).toBe(true);
+  expect(await plans.findPlan(eva, id)).toMatchObject({ ...picnic, ...date });
+});
+
+test("Ideas start with the latest, and are nowhere among the Plans", async () => {
+  const eva = await someone();
+  await plans.createIdea(eva, museum);
+  await plans.createIdea(eva, picnic);
+  await plans.createPlan(eva, dinner);
+  expect(titles(await plans.pendingIdeas(eva))).toEqual(["Picnic", "Museum"]);
+  expect(titles(await plans.plansBetween(eva, "2000-01-01", "2099-12-31"))).toEqual(["Dinner"]);
+  expect(titles(await plans.upcomingPlans(eva, "2000-01-01"))).toEqual(["Dinner"]);
+  expect(titles(await plans.pastPlans(eva, "2099-12-31"))).toEqual(["Dinner"]);
+});
+
 test("something that is not the address of any Plan finds nothing", async () => {
   const eva = await someone();
   for (const id of ["1", "'; drop table plan; --", crypto.randomUUID()]) {
     expect(await plans.findPlan(eva, id)).toBeUndefined();
     expect(await plans.editPlan(eva, id, dinner)).toBe(false);
+    expect(await plans.editIdea(eva, id, picnic)).toBe(false);
+    expect(await plans.giveDate(eva, id, dinner)).toBe(false);
     expect(await plans.deletePlan(eva, id)).toBe(false);
   }
 });

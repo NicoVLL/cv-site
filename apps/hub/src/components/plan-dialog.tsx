@@ -15,8 +15,11 @@ export function PlanDialog({ title, back, children }: { title: string; back: str
   // It arrives open, for whoever has no JavaScript yet, but only the browser
   // can keep the focus inside and close it with Escape.
   useEffect(() => {
+    const focused = document.activeElement;
     dialog.current!.removeAttribute("open");
     dialog.current!.showModal();
+    // Opening it moves the focus to the first button, away from the field that asked for it.
+    if (focused instanceof HTMLElement && dialog.current!.contains(focused)) focused.focus();
   }, []);
 
   return (

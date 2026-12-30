@@ -18,8 +18,9 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/plans/ne
   return (
     <>
       <Planning member={member} day={day} />
-      <PlanDialog title={t("new")} back={back}>
+      <PlanDialog title={t("new", { kind: "plan" })} back={back}>
         <PlanForm
+          kind="plan"
           save={savePlan.bind(null, null)}
           initial={{ title: "", firstDay: day, lastDay: "", time: "", place: "", mapUrl: "", notes: "" }}
           back={back}
