@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { isMonth, monthOf } from "@/calendar";
-import { PlanDialog } from "@/components/plan-dialog";
+import { PageDialog } from "@/components/page-dialog";
 import { PlanForm } from "@/components/plan-form";
 import { Planning } from "@/components/planning";
 import { requireMember } from "@/members";
@@ -18,7 +18,7 @@ export default async function NewIdeaPage({ searchParams }: PageProps<"/ideas/ne
   return (
     <>
       <Planning member={member} month={month} />
-      <PlanDialog title={t("new", { kind: "idea" })} back={back}>
+      <PageDialog title={t("new", { kind: "idea" })} back={back}>
         <PlanForm
           kind="idea"
           save={saveIdea.bind(null, null, month)}
@@ -26,7 +26,7 @@ export default async function NewIdeaPage({ searchParams }: PageProps<"/ideas/ne
           back={back}
           people={await peopleToShareWith(member)}
         />
-      </PlanDialog>
+      </PageDialog>
     </>
   );
 }

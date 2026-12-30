@@ -6,5 +6,6 @@ The Hub starts with two Members and may later include more, who should not all s
 
 - Everyone a Plan is shared with can edit it; only its creator can delete it or change who sees it.
 - A Role never gives access to a Plan, not even the Administrator's, so new Roles can be added without touching sharing.
+- When a Member is removed, what they created and others see passes to the Administrator removing them, if they see it, or else to whoever was invited first among those who do. What nobody else sees is deleted, and the Administrator learns only how many things that is.
 - Every read of Plans has to filter by person, so that rule must live in one place in the code.
 - Nicolás owns the database and could technically read other people's private Plans. They should be told.

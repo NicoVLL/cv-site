@@ -110,12 +110,14 @@ In `apps/hub`:
 
 - `src/invitations.ts`: who may enter. `src/members.ts`: who is asking, and what only the Administrator
   may do. Every read or change of private data goes through functions that check it themselves.
-- `src/plans.ts`: Plans and Ideas, and who sees and changes each one (ADR-0005). Nothing else reads them.
+- `src/plans.ts`: Plans and Ideas, who sees and changes each one, and who keeps them when a Member is
+  removed (ADR-0005). Nothing else reads them.
   An Idea is stored as a Plan with no date, so giving it one keeps everything else.
 - `src/calendar.ts`: days as text, such as `2027-03-14`, so no time zone moves them. `src/today.ts`: what
   day it is where the device is.
 - `src/app/plans/`, `src/app/ideas/`: each dialog is a page of its own, drawn over the month in
-  `src/components/planning.tsx`.
+  `src/components/planning.tsx`. In `src/app/members/`, the one that removes a Member is drawn over the
+  list in `src/components/member-list.tsx`.
 - `src/auth.ts`: Better Auth, which handles the sign-in with Google and the sessions (ADR-0006).
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.

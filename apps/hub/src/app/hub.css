@@ -71,7 +71,8 @@ select,
   border-bottom: 1px solid var(--hairline);
 }
 
-.members form {
+.members form,
+.member-actions {
   display: flex;
   gap: 0.5rem;
 }

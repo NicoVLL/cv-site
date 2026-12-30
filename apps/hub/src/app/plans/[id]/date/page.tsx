@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { PlanDialog } from "@/components/plan-dialog";
+import { PageDialog } from "@/components/page-dialog";
 import { PlanForm } from "@/components/plan-form";
 import { Planning } from "@/components/planning";
 import { saveDate } from "../../actions";
@@ -15,14 +15,14 @@ export default async function GiveDatePage(props: PageProps<"/plans/[id]/date">)
   return (
     <>
       <Planning member={member} month={month} />
-      <PlanDialog title={t("giveDate")} back={address()}>
+      <PageDialog title={t("giveDate")} back={address()}>
         <PlanForm
           kind="date"
           save={saveDate.bind(null, plan.id)}
           initial={{ title: plan.title, firstDay: "", lastDay: "", time: "", place: "", mapUrl: "", notes: "" }}
           back={address()}
         />
-      </PlanDialog>
+      </PageDialog>
     </>
   );
 }

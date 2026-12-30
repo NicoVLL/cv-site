@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { PlanDialog } from "@/components/plan-dialog";
+import { PageDialog } from "@/components/page-dialog";
 import { PlanForm } from "@/components/plan-form";
 import { Planning } from "@/components/planning";
 import { saveIdea, savePlan } from "../../actions";
@@ -12,7 +12,7 @@ export default async function EditPlanPage(props: PageProps<"/plans/[id]/edit">)
   return (
     <>
       <Planning member={member} month={month} day={plan.firstDay ?? undefined} />
-      <PlanDialog title={t("editing", { kind })} back={address()}>
+      <PageDialog title={t("editing", { kind })} back={address()}>
         <PlanForm
           kind={kind}
           save={kind === "idea" ? saveIdea.bind(null, plan.id, month) : savePlan.bind(null, plan.id)}
@@ -27,7 +27,7 @@ export default async function EditPlanPage(props: PageProps<"/plans/[id]/edit">)
           }}
           back={address()}
         />
-      </PlanDialog>
+      </PageDialog>
     </>
   );
 }
