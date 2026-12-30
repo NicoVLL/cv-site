@@ -36,9 +36,13 @@ export const currentMember = cache(async () => {
 // The functions below check who is asking by themselves, so a page or an action
 // cannot forget to.
 
+/** Whoever has not entered is sent to the entry. */
+export async function requireMember() {
+  return (await currentMember()) ?? redirect("/");
+}
+
 async function requireAdministrator() {
-  const member = await currentMember();
-  if (!member) redirect("/");
+  const member = await requireMember();
   if (member.role !== "administrator") notFound();
   return member;
 }

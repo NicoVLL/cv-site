@@ -13,6 +13,7 @@
     "build": "bun run --filter './apps/*' build",
     "typecheck": "bun run --filter './apps/*' typecheck",
     "test:content": "bun run --filter site test:content",
+    "test:plans": "bun run --filter hub test:plans",
     "test": "bun run --filter './apps/*' test"
   }
 }

@@ -11,9 +11,49 @@
     "notInvited": "That Google account has no invitation to enter. If you were invited at another address, enter with that one.",
     "failed": "You could not enter. Try again."
   },
-  "Start": {
-    "greeting": "Hello, {name}",
-    "empty": "Plans will be here. There is nothing yet."
+  "Planning": {
+    "today": "Today",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "newPlan": "New plan",
+    "newPlanOn": "New plan on {day}",
+    "dayWithPlans": "{day}{count, plural, =0 {} one {, 1 plan} other {, # plans}}",
+    "onlyYou": "Only you",
+    "nothingThatDay": "No plans",
+    "upcoming": "Upcoming",
+    "nothingUpcoming": "No upcoming plans",
+    "past": "Past plans",
+    "nothingPast": "No past plans"
+  },
+  "Plan": {
+    "plan": "Plan",
+    "new": "New plan",
+    "editing": "Edit plan",
+    "deleting": "Delete plan",
+    "close": "Close",
+    "title": "Title",
+    "firstDay": "From",
+    "lastDay": "Until",
+    "time": "Time",
+    "when": "Date",
+    "place": "Place",
+    "map": "Google Maps link",
+    "openMap": "Open in Google Maps",
+    "notes": "Notes",
+    "visibleTo": "Visible to",
+    "onlyYou": "Only you",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirmDelete": "Delete “{title}”? This cannot be undone.",
+    "problems": {
+      "title": "The title is missing.",
+      "days": "A valid day is missing.",
+      "order": "The last day cannot be before the first one.",
+      "time": "That time is not valid.",
+      "map": "The link has to be a web address, which starts with https://"
+    }
   },
   "Members": {
     "title": "Members",

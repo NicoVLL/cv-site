@@ -6,8 +6,8 @@ and my CV. It will grow from there.
 This repo holds two apps that are published separately:
 
 - **The Site** (`apps/site`), public at `nicolaslara.cl`.
-- **The Hub** (`apps/hub`), a private place for me and the people I invite, who enter with Google. Its
-  first section, for plans, comes next.
+- **The Hub** (`apps/hub`), a private place for me and the people I invite, who enter with Google. Each
+  one keeps their plans there, in a month calendar.
 
 The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`.
 
@@ -55,6 +55,7 @@ From the root, these check both apps:
 ```sh
 bun run typecheck    # also fails if a label is missing in one language
 bun run test:content # the Site's content module
+bun run test:plans   # who sees and changes the Hub's plans
 bun run build
 bun run test         # browser tests against the production builds
 ```
@@ -108,8 +109,13 @@ In `apps/hub`:
 
 - `src/invitations.ts`: who may enter. `src/members.ts`: who is asking, and what only the Administrator
   may do. Every read or change of private data goes through functions that check it themselves.
+- `src/plans.ts`: Plans, and who sees and changes each one (ADR-0005). Nothing else reads them.
+- `src/calendar.ts`: days as text, such as `2027-03-14`, so no time zone moves them. `src/today.ts`: what
+  day it is where the device is.
+- `src/app/plans/`: each dialog is a page of its own, drawn over the month in `src/components/planning.tsx`.
 - `src/auth.ts`: Better Auth, which handles the sign-in with Google and the sessions (ADR-0006).
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.
 - `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
-- `tests/`: browser tests. `tests/server/` starts what they need.
+- `tests/plans/`: tests of the Plans module. `tests/browser/`: browser tests, and `tests/server/` starts
+  what they need.

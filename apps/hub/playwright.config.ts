@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 const port = 3220;
 
 export default defineConfig({
-  testDir: "tests",
+  testDir: "tests/browser",
   // Everything is local, so a slow test is a broken one.
   timeout: 10_000,
   forbidOnly: !!process.env.CI,
@@ -15,7 +15,10 @@ export default defineConfig({
     // Nothing here talks to Google or to anyone else.
     launchOptions: { args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"] },
   },
-  projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
+  projects: [
+    { name: "setup", testMatch: "*.setup.ts", use: devices["Desktop Chrome"] },
+    { name: "chromium", dependencies: ["setup"], use: devices["Desktop Chrome"] },
+  ],
   // Serves the production build, so run `bun run build` first.
   webServer: {
     command: "bun tests/server/serve.ts",

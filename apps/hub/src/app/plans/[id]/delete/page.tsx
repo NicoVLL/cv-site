@@ -1,0 +1,30 @@
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { PlanDialog } from "@/components/plan-dialog";
+import { Planning } from "@/components/planning";
+import { removePlan } from "../../actions";
+import { loadPlanPage } from "../plan-page";
+
+export default async function DeletePlanPage(props: PageProps<"/plans/[id]/delete">) {
+  const { member, plan, month, back } = await loadPlanPage(props);
+  const t = await getTranslations("Plan");
+
+  return (
+    <>
+      <Planning member={member} month={month} />
+      <PlanDialog title={t("deleting")} back={back}>
+        <div className="dialog-body">
+          <p>{t("confirmDelete", { title: plan.title })}</p>
+        </div>
+        <form action={removePlan.bind(null, plan.id, month)}>
+          <footer>
+            <Link className="quiet-button" href={back} scroll={false}>
+              {t("cancel")}
+            </Link>
+            <button className="button">{t("delete")}</button>
+          </footer>
+        </form>
+      </PlanDialog>
+    </>
+  );
+}
