@@ -28,12 +28,13 @@ test("the Administrator is told when copies stop being made, and nobody else is"
   await expect(theirs.getByRole("link", { name: "Nuevo plan", exact: true })).toBeVisible();
   await expect(notice(theirs)).toHaveCount(0);
 
-  await lastCopy(1);
+  // One that is late, but not yet missing.
+  await lastCopy(47);
   await page.reload();
   await expect(page.getByRole("link", { name: "Nuevo plan", exact: true })).toBeVisible();
   await expect(notice(page)).toHaveCount(0);
 
-  await lastCopy(24 * 7);
+  await lastCopy(49);
   await page.reload();
   await expect(notice(page)).toContainText(/La última copia es del \d+ de \w+ de \d{4}\./);
 });
