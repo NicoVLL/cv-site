@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { pool } from "./database/pool";
-import { useInvitation } from "./invitations";
+import { useInvitation } from "./members";
 
 const month = 60 * 60 * 24 * 30;
 
@@ -42,7 +42,7 @@ let auth: ReturnType<typeof createAuth> | undefined;
 
 /**
  * Better Auth does the sign-in with Google and keeps the sessions. Who may enter
- * is decided in invitations.ts, and what a Member may do, in members.ts.
+ * is decided in members.ts.
  *
  * Created when first needed, because the build has no secret to give it.
  */

@@ -1,12 +1,15 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { change, invite } from "@/app/members/actions";
 import { listMembers, roles, type Role } from "@/members";
+import { requireMember } from "@/session";
 
 /** Everyone who may enter. Only the Administrator sees it. */
 export async function MemberList() {
-  const { administrator, members } = await listMembers();
+  const administrator = await requireMember();
+  const members = (await listMembers(administrator)) ?? notFound();
   const t = await getTranslations("Members");
 
   return (

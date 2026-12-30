@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { isMonth, monthOf } from "@/calendar";
-import { requireMember } from "@/members";
 import { findPlan } from "@/plans";
+import { requireMember } from "@/session";
 import { today } from "@/today";
 
 /**

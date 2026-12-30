@@ -56,7 +56,7 @@ From the root, these check both apps:
 ```sh
 bun run typecheck    # also fails if a label is missing in one language
 bun run test:content # the Site's content module
-bun run test:plans   # who sees and changes the Hub's plans
+bun run test:plans   # who may enter the Hub, and who sees and changes its plans
 bun run build
 bun run test         # browser tests against the production builds
 ```
@@ -164,8 +164,8 @@ In `apps/site`:
 
 In `apps/hub`:
 
-- `src/invitations.ts`: who may enter. `src/members.ts`: who is asking, and what only the Administrator
-  may do. Every read or change of private data goes through functions that check it themselves.
+- `src/session.ts`: who is making a request. `src/members.ts`: who may enter, and what only the
+  Administrator may do. Every read or change of private data asks who wants it and checks it by itself.
 - `src/plans.ts`: Plans and Ideas, who sees and changes each one, and who keeps them when a Member is
   removed (ADR-0005). Nothing else reads them.
   An Idea is stored as a Plan with no date, so giving it one keeps everything else.
@@ -180,5 +180,5 @@ In `apps/hub`:
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.
 - `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
-- `tests/plans/`: tests of the Plans module. `tests/browser/`: browser tests, and `tests/server/` starts
+- `tests/plans/`: tests of the Plans and Members modules. `tests/browser/`: browser tests, and `tests/server/` starts
   what they need.
