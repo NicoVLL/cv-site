@@ -1,17 +1,11 @@
 import { getTranslations } from "next-intl/server";
+import { Planning } from "@/components/planning";
 import { currentMember } from "@/members";
 
 export default async function StartPage({ searchParams }: PageProps<"/">) {
   const member = await currentMember();
-  if (!member) return <Entry error={(await searchParams).error} />;
-
-  const t = await getTranslations("Start");
-  return (
-    <main>
-      <h1>{t("greeting", { name: member.name ?? member.email })}</h1>
-      <p>{t("empty")}</p>
-    </main>
-  );
+  const { error, month, day } = await searchParams;
+  return member ? <Planning member={member} month={month} day={day} /> : <Entry error={error} />;
 }
 
 // An account_not_linked is another Google account with the address of a Member.

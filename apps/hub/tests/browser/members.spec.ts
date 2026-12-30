@@ -33,7 +33,7 @@ test("a Member cannot see the Members or find a way to them", async ({ page, bro
 
   const theirs = await (await browser.newContext()).newPage();
   await enter(theirs, eva);
-  await expect(theirs.getByRole("heading", { name: "Hola, Eva" })).toBeVisible();
+  await expect(theirs.getByRole("link", { name: "Nuevo plan", exact: true })).toBeVisible();
   await expect(theirs.getByRole("link", { name: "Miembros" })).toHaveCount(0);
   expect((await theirs.goto("/members"))!.status()).toBe(404);
   await expect(theirs.locator("body")).not.toContainText("example.com");

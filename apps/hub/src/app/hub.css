@@ -89,6 +89,348 @@ select,
   gap: 0.25rem;
 }
 
+.phone-only {
+  display: none;
+}
+
+.icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 4px;
+  color: inherit;
+}
+
+.icon-button:hover {
+  background: var(--hover);
+}
+
+a.quiet-button {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.button {
+  gap: 0.4rem;
+}
+
+/* The month, and what comes next beside it. */
+.planning {
+  --private: light-dark(#6b727b, #8a9099);
+  max-width: none;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.planning h2 {
+  margin: 0 0 0.25rem;
+}
+
+.planning h2::first-letter,
+.calendar h1::first-letter {
+  text-transform: uppercase;
+}
+
+.planning .side {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  font-size: inherit;
+}
+
+.planning .side > a {
+  color: inherit;
+}
+
+.plan-list a {
+  display: block;
+  margin: 0 -0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.plan-list a:hover {
+  background: var(--hover);
+}
+
+.plan-list small {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.calendar {
+  grid-row: 1 / -1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar > header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.calendar h1 {
+  margin: 0 auto 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.calendar .button,
+.calendar .quiet-button {
+  min-height: 2.25rem;
+}
+
+.calendar .quiet-button {
+  border-color: var(--hairline);
+}
+
+.weekdays,
+.days,
+.plans {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  border-bottom: 1px solid var(--hairline);
+  color: var(--secondary);
+  font-size: 0.8125rem;
+}
+
+.weekdays span {
+  padding: 0.35rem 0.6rem;
+}
+
+.weeks {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(6rem, 1fr);
+}
+
+.week {
+  position: relative;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.week:last-child {
+  border: 0;
+}
+
+.days {
+  position: absolute;
+  inset: 0;
+}
+
+.day {
+  border-right: 1px solid var(--hairline);
+}
+
+.day:last-child {
+  border: 0;
+}
+
+.day .wide-only {
+  display: block;
+}
+
+.day a {
+  height: 100%;
+  padding: 0.25rem 0.4rem;
+  outline-offset: -3px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.day a:hover {
+  background: var(--hover);
+}
+
+.outside {
+  background: light-dark(#fafafb, #191a1c);
+  color: var(--secondary);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.number[data-today] {
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--background);
+  font-weight: 600;
+}
+
+/* Over the days, but only the Plans themselves can be touched. */
+.plans {
+  position: relative;
+  gap: 2px 0;
+  padding: 2.25rem 0 0.4rem;
+  pointer-events: none;
+}
+
+.plan {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.5rem;
+  margin: 0 0.3rem;
+  padding: 0 0.35rem;
+  overflow: hidden;
+  border-radius: 3px;
+  color: inherit;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.plan:hover {
+  background: var(--hover);
+}
+
+.plan .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.plan span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plan time {
+  font-variant-numeric: tabular-nums;
+}
+
+.plan:not(.long)::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--private);
+}
+
+.plan.long,
+.plan.long:hover {
+  background: light-dark(#6b727b, #5d636b);
+  color: #ffffff;
+}
+
+dialog {
+  width: min(31rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.6rem 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+  font-weight: 600;
+}
+
+dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.dialog-body {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.dialog-body h2,
+.dialog-body .notice {
+  margin: 0;
+}
+
+.dialog-body h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+dialog dl {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+}
+
+dialog dt {
+  color: var(--secondary);
+}
+
+.notes {
+  white-space: pre-line;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.when {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+textarea {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--secondary);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
 @media (max-width: 52rem) {
   main {
     padding: 1.5rem 1rem;
@@ -114,5 +456,110 @@ select,
   select,
   .quiet-button {
     min-height: 2.75rem;
+  }
+
+  .phone-only {
+    display: revert;
+  }
+
+  .wide-only {
+    display: none;
+  }
+
+  .planning {
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .planning .side {
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .plan-list li {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .plan-list a {
+    margin: 0;
+    padding: 0.6rem 0;
+  }
+
+  .plan-list small {
+    font-size: 0.875rem;
+  }
+
+  .calendar {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .calendar > header {
+    padding: 0.4rem 0.5rem 0.4rem 1rem;
+  }
+
+  .calendar h1 {
+    order: -1;
+    margin-left: 0;
+  }
+
+  .calendar .button {
+    margin-left: 0.25rem;
+    padding: 0 0.8rem;
+  }
+
+  .icon-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .weekdays {
+    text-align: center;
+  }
+
+  .weekdays span {
+    padding: 0.35rem 0;
+  }
+
+  .weeks {
+    display: block;
+  }
+
+  .week {
+    height: 3.4rem;
+  }
+
+  .day {
+    border: 0;
+  }
+
+  .day a {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 0.25rem 0;
+  }
+
+  .day a[aria-current] {
+    background: var(--hover);
+  }
+
+  .day .wide-only,
+  .plans.wide-only {
+    display: none;
+  }
+
+  .dots {
+    display: flex;
+    gap: 3px;
+  }
+
+  .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--private);
+  }
+
+  .when {
+    grid-template-columns: 1fr 1fr;
   }
 }

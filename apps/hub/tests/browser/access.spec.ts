@@ -1,11 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { administrator, enter, someone, type GoogleAccount } from "./people";
-
-test("the Administrator set in the configuration can enter", async ({ page }) => {
-  await enter(page, administrator);
-  await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { name: "Hola, Ada" })).toBeVisible();
-});
+import { expect, test, type Page } from "@playwright/test";
+import { administrator, enter, invite, someone } from "./people";
 
 // Next.js has an alert of its own, outside the page's content.
 const notice = (page: Page) => page.getByRole("main").getByRole("alert");
@@ -23,7 +17,7 @@ test("an invited person can enter, however the address was written", async ({ br
   const eva = someone("Eva");
   await invite(browser, eva.email.toUpperCase());
   await enter(page, eva);
-  await expect(page.getByRole("heading", { name: "Hola, Eva" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Nuevo plan", exact: true })).toBeVisible();
 });
 
 test("an address that Google has not verified does not use its invitation", async ({ browser, page }) => {
@@ -50,7 +44,7 @@ test("a Member can still enter after changing their address", async ({ browser, 
 
   const later = await (await browser.newContext()).newPage();
   await enter(later, { ...eva, email: someone("Eva").email });
-  await expect(later.getByRole("heading", { name: "Hola, Eva" })).toBeVisible();
+  await expect(later.getByRole("link", { name: "Nuevo plan", exact: true })).toBeVisible();
 });
 
 test("when Google sends someone back without entering, they can try again", async ({ page }) => {
@@ -87,13 +81,3 @@ test("without a session, nothing private is served", async ({ request }) => {
     expect((await request.post(address, { data: {} })).status(), address).toBe(404);
   }
 });
-
-async function invite(browser: Browser, email: GoogleAccount["email"]) {
-  const page = await (await browser.newContext()).newPage();
-  await enter(page, administrator);
-  await page.goto("/members");
-  await page.getByLabel("Correo").fill(email);
-  await page.getByRole("button", { name: "Invitar" }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: email.toLowerCase() })).toBeVisible();
-  await page.context().close();
-}

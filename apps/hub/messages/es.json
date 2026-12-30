@@ -11,9 +11,49 @@
     "notInvited": "Esa cuenta de Google no tiene una invitación para entrar. Si te invitaron con otra dirección, entra con ella.",
     "failed": "No se pudo entrar. Prueba otra vez."
   },
-  "Start": {
-    "greeting": "Hola, {name}",
-    "empty": "Aquí estarán los planes. Todavía no hay nada."
+  "Planning": {
+    "today": "Hoy",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "newPlan": "Nuevo plan",
+    "newPlanOn": "Nuevo plan el {day}",
+    "dayWithPlans": "{day}{count, plural, =0 {} one {, 1 plan} other {, # planes}}",
+    "onlyYou": "Solo tú",
+    "nothingThatDay": "Sin planes",
+    "upcoming": "Próximos",
+    "nothingUpcoming": "No hay planes próximos",
+    "past": "Planes pasados",
+    "nothingPast": "No hay planes pasados"
+  },
+  "Plan": {
+    "plan": "Plan",
+    "new": "Nuevo plan",
+    "editing": "Editar plan",
+    "deleting": "Eliminar plan",
+    "close": "Cerrar",
+    "title": "Título",
+    "firstDay": "Desde",
+    "lastDay": "Hasta",
+    "time": "Hora",
+    "when": "Fecha",
+    "place": "Lugar",
+    "map": "Enlace de Google Maps",
+    "openMap": "Abrir en Google Maps",
+    "notes": "Notas",
+    "visibleTo": "Visible para",
+    "onlyYou": "Solo tú",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirmDelete": "¿Eliminar «{title}»? No se puede deshacer.",
+    "problems": {
+      "title": "Falta el título.",
+      "days": "Falta un día válido.",
+      "order": "El último día no puede ser antes del primero.",
+      "time": "Esa hora no es válida.",
+      "map": "El enlace tiene que ser una dirección web, que empieza con https://"
+    }
   },
   "Members": {
     "title": "Miembros",

@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 /** What Google says about an account. */
 export interface GoogleAccount {
@@ -32,4 +32,23 @@ export async function enter(page: Page, account: GoogleAccount) {
   back.searchParams.set("state", google.searchParams.get("state")!);
   back.searchParams.set("code", Buffer.from(JSON.stringify(account)).toString("base64url"));
   await page.goto(back.href);
+}
+
+/** The Administrator invites an address, in a browser of their own. */
+export async function invite(browser: Browser, email: string) {
+  const page = await (await browser.newContext()).newPage();
+  await enter(page, administrator);
+  await page.goto("/members");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByRole("button", { name: "Invitar" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: email.toLowerCase() })).toBeVisible();
+  await page.context().close();
+}
+
+/** Enters as a new Member, who has no Plans yet. */
+export async function enterAsNewMember(page: Page, browser: Browser) {
+  const eva = someone("Eva");
+  await invite(browser, eva.email);
+  await enter(page, eva);
+  return eva;
 }
