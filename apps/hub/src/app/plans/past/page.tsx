@@ -13,7 +13,7 @@ export default async function PastPlansPage() {
   return (
     <main>
       <h1>{t("past")}</h1>
-      {plans.length ? <PlanList plans={plans} today={today} /> : <p className="secondary">{t("nothingPast")}</p>}
+      {plans.length ? <PlanList plans={plans} member={member} today={today} /> : <p className="secondary">{t("nothingPast")}</p>}
     </main>
   );
 }

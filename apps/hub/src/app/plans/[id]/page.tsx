@@ -1,24 +1,31 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { PlanDialog } from "@/components/plan-dialog";
+import { listNames, othersIn } from "@/components/people";
 import { whenIs } from "@/components/plan-list";
 import { Planning } from "@/components/planning";
+import { peopleToShareWith } from "@/plans";
 import { today } from "@/today";
+import { share, stopSharing } from "../actions";
 import { loadPlanPage } from "./plan-page";
 
 export default async function PlanPage(props: PageProps<"/plans/[id]">) {
   const { member, plan, month, back, address } = await loadPlanPage(props);
   const t = await getTranslations("Plan");
+  const locale = await getLocale();
+  const others = othersIn(plan, member);
+  const people = plan.isCreator ? await peopleToShareWith(member) : [];
+  const isSharedWith = (person: string) => plan.sharedWith.some(({ id }) => id === person);
 
   return (
     <>
-      <Planning member={member} month={month} />
+      <Planning member={member} month={month} day={plan.firstDay} />
       <PlanDialog title={t("plan")} back={back}>
         <div className="dialog-body">
           <h2>{plan.title}</h2>
           <dl>
             <dt>{t("when")}</dt>
-            <dd>{whenIs(plan, await getLocale(), await today())}</dd>
+            <dd>{whenIs(plan, locale, await today())}</dd>
             {(plan.place || plan.mapUrl) && (
               <>
                 <dt>{t("place")}</dt>
@@ -39,13 +46,43 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
               </>
             )}
             <dt>{t("visibleTo")}</dt>
-            <dd>{t("onlyYou")}</dd>
+            <dd>{others.length ? listNames([t("you"), ...others], locale) : t("onlyYou")}</dd>
+            {!plan.isCreator && (
+              <>
+                <dt>{t("createdBy")}</dt>
+                <dd>{plan.creator.name}</dd>
+              </>
+            )}
           </dl>
+          {people.length > 0 && (
+            <section aria-labelledby="share">
+              <h3 id="share" className="secondary small">
+                {t("share")}
+              </h3>
+              <ul className="people">
+                {people.map(({ id, name }) => (
+                  <li key={id}>
+                    {name}
+                    <form action={(isSharedWith(id) ? stopSharing : share).bind(null, plan.id, id)}>
+                      <button
+                        className="quiet-button"
+                        aria-label={t(isSharedWith(id) ? "stopSharingWith" : "shareWith", { name })}
+                      >
+                        {t(isSharedWith(id) ? "stopSharing" : "shareAction")}
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
         <footer>
-          <Link className="quiet-button" href={address("/delete")} scroll={false} prefetch={false}>
-            {t("delete")}
-          </Link>
+          {plan.isCreator && (
+            <Link className="quiet-button" href={address("/delete")} scroll={false} prefetch={false}>
+              {t("delete")}
+            </Link>
+          )}
           <Link className="button" href={address("/edit")} scroll={false} prefetch={false}>
             {t("edit")}
           </Link>

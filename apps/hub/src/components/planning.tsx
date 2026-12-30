@@ -89,7 +89,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
                         {number}
                         <span className="dots">
                           {dots.slice(0, 3).map((plan) => (
-                            <i key={plan.id} />
+                            <i key={plan.id} className={plan.sharedWith.length ? "shared" : undefined} />
                           ))}
                         </span>
                       </Link>
@@ -113,7 +113,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
         <section className="phone-only" aria-labelledby="selected-day">
           <h2 id="selected-day">{longDay(selected)}</h2>
           {plansOn(selected).length ? (
-            <PlanList plans={plansOn(selected)} today={today} month={month} isOfOneDay />
+            <PlanList plans={plansOn(selected)} member={member} today={today} month={month} isOfOneDay />
           ) : (
             <p className="secondary">{t("nothingThatDay")}</p>
           )}
@@ -121,7 +121,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
         <section aria-labelledby="upcoming">
           <h2 id="upcoming">{t("upcoming")}</h2>
           {upcoming.length ? (
-            <PlanList plans={upcoming} today={today} month={month} />
+            <PlanList plans={upcoming} member={member} today={today} month={month} />
           ) : (
             <p className="secondary">{t("nothingUpcoming")}</p>
           )}
@@ -132,21 +132,25 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
   );
 }
 
-/** A dot, the time and the title; or a bar, if the Plan lasts several days. */
+/**
+ * A dot, the time and the title; or a bar, if the Plan lasts several days. Blue
+ * is shared, and grey with a lock is private.
+ */
 function PlanInWeek({ plan, week, month, onlyYou }: { plan: Plan; week: Day[]; month: string; onlyYou: string }) {
   const isLong = plan.lastDay !== plan.firstDay;
   const start = week.findIndex((day) => day >= plan.firstDay);
+  const isShared = plan.sharedWith.length > 0;
   const end = week.findLastIndex((day) => day <= plan.lastDay);
   return (
     <Link
-      className={isLong ? "plan long" : "plan"}
+      className={["plan", isLong && "long", isShared && "shared"].filter(Boolean).join(" ")}
       href={planAddress(plan, month)}
       scroll={false}
       prefetch={false}
       title={plan.title}
       style={{ gridColumn: `${start + 1} / ${end + 2}` }}
     >
-      <LockIcon label={onlyYou} /> {!isLong && plan.time && <time>{plan.time}</time>}{" "}
+      {!isShared && <LockIcon label={onlyYou} />} {!isLong && plan.time && <time>{plan.time}</time>}{" "}
       <span>{plan.title}</span>
     </Link>
   );

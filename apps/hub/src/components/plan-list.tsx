@@ -1,7 +1,9 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { formatDay, type Month } from "@/calendar";
+import type { Member } from "@/members";
 import type { Day, Plan } from "@/plans";
+import { listNames, othersIn } from "./people";
 
 const yearOf = (day: Day) => day.slice(0, 4);
 
@@ -23,18 +25,26 @@ export function whenIs({ firstDay, lastDay, time }: Plan, locale: string, today:
 
 interface Props {
   plans: Plan[];
+  /** Whoever is looking at them. */
+  member: Member;
   today: Day;
   month?: Month;
   /** Set when the day is already said above the list, so it is not repeated. */
   isOfOneDay?: boolean;
 }
 
-export async function PlanList({ plans, today, month, isOfOneDay }: Props) {
+export async function PlanList({ plans, member, today, month, isOfOneDay }: Props) {
   const locale = await getLocale();
-  const details = (plan: Plan) =>
-    isOfOneDay && plan.firstDay === plan.lastDay
-      ? [plan.time, plan.place].filter(Boolean).join(" · ")
-      : whenIs(plan, locale, today);
+  const t = await getTranslations("Planning");
+  const details = (plan: Plan) => {
+    const others = othersIn(plan, member);
+    return [
+      ...(isOfOneDay && plan.firstDay === plan.lastDay ? [plan.time, plan.place] : [whenIs(plan, locale, today)]),
+      others.length > 0 && t("with", { names: listNames(others, locale) }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  };
   return (
     <ul className="plan-list">
       {plans.map((plan) => (

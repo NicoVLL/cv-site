@@ -28,12 +28,30 @@ afterAll(async () => {
   await database?.stop();
 });
 
-async function someone(role: "member" | "administrator" = "member") {
+/** Someone invited who has not entered yet. */
+async function invited(role: "member" | "administrator" = "member") {
+  const googleId = crypto.randomUUID();
   const { rows } = await pool.query<{ id: string }>("insert into member (email, role) values ($1, $2) returning id", [
-    `${crypto.randomUUID()}@example.com`,
+    `${googleId}@example.com`,
     role,
   ]);
-  return rows[0]!;
+  return { id: rows[0]!.id, googleId };
+}
+
+/** A Member, as they are after entering with Google. */
+async function someone(role: "member" | "administrator" = "member", name = "Eva") {
+  const { id, googleId } = await invited(role);
+  await pool.query('insert into "user" (id, name, email, "emailVerified") values ($1, $2, $3, true)', [
+    googleId,
+    name,
+    `${googleId}@example.com`,
+  ]);
+  await pool.query(
+    `insert into account (id, "accountId", "providerId", "userId", "updatedAt") values ($1, $1, 'google', $1, now())`,
+    [googleId],
+  );
+  await pool.query("update member set google_id = $2 where id = $1", [id, googleId]);
+  return { id, name };
 }
 
 const dinner = {
@@ -58,16 +76,16 @@ const trip = {
 test("a Plan comes back as it was written, with its days as days", async () => {
   const eva = await someone();
   const id = await plans.createPlan(eva, dinner);
-  expect(await plans.findPlan(eva, id)).toEqual({ id, ...dinner });
+  expect(await plans.findPlan(eva, id)).toMatchObject({ id, ...dinner });
   const other = await plans.createPlan(eva, trip);
-  expect(await plans.findPlan(eva, other)).toEqual({ id: other, ...trip });
+  expect(await plans.findPlan(eva, other)).toMatchObject({ id: other, ...trip });
 });
 
 test("the creator can edit and delete it", async () => {
   const eva = await someone();
   const id = await plans.createPlan(eva, dinner);
   expect(await plans.editPlan(eva, id, { ...trip, title: "Longer trip" })).toBe(true);
-  expect(await plans.findPlan(eva, id)).toEqual({ id, ...trip, title: "Longer trip" });
+  expect(await plans.findPlan(eva, id)).toMatchObject({ id, ...trip, title: "Longer trip" });
   expect(await plans.deletePlan(eva, id)).toBe(true);
   expect(await plans.findPlan(eva, id)).toBeUndefined();
 });
@@ -83,8 +101,79 @@ describe.each(["member", "administrator"] as const)("another person, as %s,", (r
     expect(await plans.pastPlans(other, "2100-01-01")).toEqual([]);
     expect(await plans.editPlan(other, id, trip)).toBe(false);
     expect(await plans.deletePlan(other, id)).toBe(false);
-    expect(await plans.findPlan(eva, id)).toEqual({ id, ...dinner });
+    expect(await plans.sharePlan(other, id, other.id)).toBe(false);
+    expect(await plans.stopSharingPlan(other, id, other.id)).toBe(false);
+    expect(await plans.findPlan(eva, id)).toMatchObject({ id, ...dinner });
   });
+});
+
+test("a new Plan is only its creator's", async () => {
+  const eva = await someone();
+  const id = await plans.createPlan(eva, dinner);
+  expect(await plans.findPlan(eva, id)).toMatchObject({ isCreator: true, creator: eva, sharedWith: [] });
+});
+
+describe("someone it is shared with", () => {
+  test("sees and edits it, but does not delete it or change who sees it", async () => {
+    const [eva, iris, noa] = [await someone(), await someone("member", "Iris"), await someone("member", "Noa")];
+    const id = await plans.createPlan(eva, dinner);
+    expect(await plans.sharePlan(eva, id, iris.id)).toBe(true);
+
+    expect(await plans.findPlan(iris, id)).toMatchObject({ ...dinner, isCreator: false, creator: eva, sharedWith: [iris] });
+    expect(titles(await plans.plansBetween(iris, "2027-03-01", "2027-03-31"))).toEqual(["Dinner"]);
+    expect(titles(await plans.upcomingPlans(iris, "2027-01-01"))).toEqual(["Dinner"]);
+    expect(titles(await plans.pastPlans(iris, "2028-01-01"))).toEqual(["Dinner"]);
+    expect(await plans.editPlan(iris, id, { ...dinner, title: "Late dinner" })).toBe(true);
+
+    expect(await plans.deletePlan(iris, id)).toBe(false);
+    expect(await plans.sharePlan(iris, id, noa.id)).toBe(false);
+    expect(await plans.stopSharingPlan(iris, id, iris.id)).toBe(false);
+    // Editing it does not change who sees it, nor whose it is.
+    expect(await plans.findPlan(eva, id)).toMatchObject({ title: "Late dinner", isCreator: true, sharedWith: [iris] });
+  });
+
+  test("no longer reaches it once it stops being shared", async () => {
+    const [eva, iris] = [await someone(), await someone("member", "Iris")];
+    const id = await plans.createPlan(eva, dinner, [iris.id]);
+    expect(await plans.findPlan(iris, id)).toBeDefined();
+    expect(await plans.stopSharingPlan(eva, id, iris.id)).toBe(true);
+    expect(await plans.findPlan(iris, id)).toBeUndefined();
+    expect(await plans.editPlan(iris, id, trip)).toBe(false);
+  });
+});
+
+test("a Plan can be shared with several Members, and only they see it", async () => {
+  const eva = await someone();
+  const [iris, noa] = [await someone("member", "Iris"), await someone("member", "Noa")];
+  const [outside, administrator] = [await someone("member", "Leo"), await someone("administrator", "Ada")];
+  const id = await plans.createPlan(eva, dinner, [noa.id, iris.id]);
+
+  for (const person of [eva, iris, noa]) {
+    expect((await plans.findPlan(person, id))?.sharedWith).toEqual([iris, noa]);
+    // Being shared with several does not repeat it.
+    expect(titles(await plans.upcomingPlans(person, "2027-01-01"))).toEqual(["Dinner"]);
+  }
+  for (const person of [outside, administrator]) expect(await plans.findPlan(person, id)).toBeUndefined();
+
+  await plans.stopSharingPlan(eva, id, iris.id);
+  expect((await plans.findPlan(noa, id))?.sharedWith).toEqual([noa]);
+  expect(await plans.deletePlan(eva, id)).toBe(true);
+  expect(await plans.findPlan(noa, id)).toBeUndefined();
+});
+
+test("sharing twice, with oneself or with nobody changes nothing", async () => {
+  const [eva, iris, pending] = [await someone(), await someone("member", "Iris"), await invited()];
+  const id = await plans.createPlan(eva, dinner, [eva.id, iris.id, iris.id, pending.id, "999999"]);
+  for (const person of [iris.id, eva.id, pending.id, "999999"]) await plans.sharePlan(eva, id, person);
+  expect((await plans.findPlan(eva, id))?.sharedWith).toEqual([iris]);
+});
+
+test("a Member can share with whoever has entered, and learns only their names", async () => {
+  const [eva, iris, pending] = [await someone(), await someone("administrator", "Iris"), await invited()];
+  const people = await plans.peopleToShareWith(eva);
+  expect(people).toContainEqual({ id: iris.id, name: "Iris" });
+  expect(people.map(({ id }) => id)).not.toContain(eva.id);
+  expect(people.map(({ id }) => id)).not.toContain(pending.id);
 });
 
 test("something that is not the address of any Plan finds nothing", async () => {

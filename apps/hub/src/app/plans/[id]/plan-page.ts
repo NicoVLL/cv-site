@@ -10,5 +10,5 @@ export async function loadPlanPage(props: Pick<PageProps<"/plans/[id]">, "params
   const asked = (await props.searchParams).month;
   const month = isMonth(asked) ? asked : monthOf(plan.firstDay);
   const address = (page = "") => `/plans/${plan.id}${page}?month=${month}`;
-  return { member, plan, month, back: `/?month=${month}`, address };
+  return { member, plan, month, back: `/?month=${month}&day=${plan.firstDay}`, address };
 }

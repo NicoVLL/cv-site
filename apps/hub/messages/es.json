@@ -23,7 +23,8 @@
     "upcoming": "Próximos",
     "nothingUpcoming": "No hay planes próximos",
     "past": "Planes pasados",
-    "nothingPast": "No hay planes pasados"
+    "nothingPast": "No hay planes pasados",
+    "with": "con {names}"
   },
   "Plan": {
     "plan": "Plan",
@@ -47,6 +48,15 @@
     "save": "Guardar",
     "cancel": "Cancelar",
     "confirmDelete": "¿Eliminar «{title}»? No se puede deshacer.",
+    "you": "Tú",
+    "createdBy": "Creado por",
+    "share": "Compartir con",
+    "shareAction": "Compartir",
+    "shareWith": "Compartir con {name}",
+    "stopSharing": "Dejar de compartir",
+    "stopSharingWith": "Dejar de compartir con {name}",
+    "startsPrivate": "Solo tú lo verás, salvo que lo compartas.",
+    "databaseOwner": "Nicolás mantiene la base de datos del Hub y, técnicamente, podría leer lo que guardas.",
     "problems": {
       "title": "Falta el título.",
       "days": "Falta un día válido.",

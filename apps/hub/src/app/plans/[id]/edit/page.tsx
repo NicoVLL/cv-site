@@ -11,7 +11,7 @@ export default async function EditPlanPage(props: PageProps<"/plans/[id]/edit">)
 
   return (
     <>
-      <Planning member={member} month={month} />
+      <Planning member={member} month={month} day={plan.firstDay} />
       <PlanDialog title={t("editing")} back={address()}>
         <PlanForm
           save={savePlan.bind(null, plan.id)}
