@@ -71,6 +71,14 @@ test("a Member can sign out, and the old session is of no use", async ({ page, c
   await expect(page.getByRole("button", { name: "Entrar con Google" })).toBeVisible();
 });
 
+test("no other page can show the Hub inside it", async ({ request }) => {
+  for (const address of ["/", "/nothing-here"]) {
+    const headers = (await request.get(address)).headers();
+    expect(headers["content-security-policy"], address).toContain("frame-ancestors 'none'");
+    expect(headers["x-content-type-options"], address).toBe("nosniff");
+  }
+});
+
 test("without a session, nothing private is served", async ({ request }) => {
   for (const address of ["/", "/members", "/api/auth/get-session", "/api/auth/list-sessions"]) {
     expect(await (await request.get(address)).text(), address).not.toContain("example.com");
