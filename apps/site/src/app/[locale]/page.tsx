@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { pagePaths } from "@/addresses";
+import { hubAddress, pagePaths } from "@/addresses";
 import { pageMetadata } from "@/app/page-metadata";
 import { ContactList } from "@/components/contact-list";
 import { SiteBar } from "@/components/site-bar";
@@ -41,6 +41,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <section aria-labelledby="purpose">
             <h2 id="purpose">{t("purpose")}</h2>
             <p className="prose">{home.purpose}</p>
+            <p className="aside">{t.rich("hub", { link: (name) => <a href={hubAddress}>{name}</a> })}</p>
           </section>
         </div>
 

@@ -10,6 +10,7 @@ const languages = {
     purpose: "Es mi espacio personal",
     sections: ["Este sitio", "Contacto"],
     seeCv: "Ver mi CV",
+    invitation: "solo con invitación",
   },
   en: {
     greeting: "I’m a software engineer.",
@@ -17,6 +18,7 @@ const languages = {
     purpose: "It’s my personal space",
     sections: ["This site", "Contact"],
     seeCv: "See my CV",
+    invitation: "by invitation only",
   },
 };
 
@@ -38,6 +40,12 @@ for (const [language, expected] of Object.entries(languages)) {
       await page.getByRole("link", { name: expected.seeCv }).click();
       await expect(page).toHaveURL(`/${language}/cv`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nicolás Lara Lara");
+    });
+
+    test("leads to the Hub, and says that it is not for everyone", async ({ page }) => {
+      const section = page.getByRole("region", { name: expected.sections[0] });
+      await expect(section.getByRole("link", { name: "Hub" })).toHaveAttribute("href", "https://hub.nicolaslara.cl");
+      await expect(section).toContainText(expected.invitation);
     });
 
     test("offers the same ways to get in touch as the CV", async ({ page }) => {
