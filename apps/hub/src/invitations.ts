@@ -19,8 +19,10 @@ export interface Invitation {
  * or, if there is none, the one for its address.
  */
 export function mayEnter(account: GoogleAccount, invitation: Invitation | undefined): boolean {
-  // TODO(human): decide who may enter. Until then, nobody can.
-  return false;
+  if (!invitation) return false;
+  if (invitation.googleId) return invitation.googleId === account.id;
+  // The address is all that links them, so Google must have verified it.
+  return account.emailVerified;
 }
 
 /** Whether the account may enter. The first time, it takes its invitation. */
