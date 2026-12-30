@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 // Next.js loads this file both to build and to serve. Without `--bun` its CLI
 // runs on Node without saying so.
@@ -8,4 +9,4 @@ if (!process.versions.bun) {
 
 const nextConfig: NextConfig = {};
 
-export default nextConfig;
+export default createNextIntlPlugin()(nextConfig);

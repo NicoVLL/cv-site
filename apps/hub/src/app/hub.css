@@ -1,11 +1,118 @@
 @import "design/base.css";
 
 main {
+  max-width: 48rem;
   padding: 2.5rem 3rem;
+}
+
+h1 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin-top: 2.5rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* In the bar, a button looks like the links next to it. */
+.top-bar button {
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+}
+
+.top-bar button:hover,
+.quiet-button:hover {
+  background: var(--hover);
+}
+
+.entry form,
+.notice {
+  margin-top: 1.5rem;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--text);
+}
+
+input,
+select,
+.quiet-button {
+  min-height: 2.5rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--secondary);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--text);
+}
+
+.members li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.members form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.invite label {
+  display: grid;
+  gap: 0.25rem;
 }
 
 @media (max-width: 52rem) {
   main {
     padding: 1.5rem 1rem;
+  }
+
+  /* So that what the Administrator sees fits in one line. */
+  .top-bar {
+    gap: 0;
+  }
+
+  .top-bar a:not(.brand),
+  .top-bar button {
+    padding: 0 0.4rem;
+  }
+
+  .top-bar .brand {
+    padding-right: 0.4rem;
+  }
+
+  /* Easy to tap. */
+  .top-bar button,
+  input,
+  select,
+  .quiet-button {
+    min-height: 2.75rem;
   }
 }

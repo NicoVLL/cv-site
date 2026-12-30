@@ -1,0 +1,35 @@
+{
+  "HubBar": {
+    "label": "Hub",
+    "members": "Miembros",
+    "otherLanguage": "English",
+    "signOut": "Salir"
+  },
+  "Entry": {
+    "explanation": "Un lugar privado de Nicolás. Se entra con una invitación.",
+    "enter": "Entrar con Google",
+    "notInvited": "Esa cuenta de Google no tiene una invitación para entrar. Si te invitaron con otra dirección, entra con ella.",
+    "failed": "No se pudo entrar. Prueba otra vez."
+  },
+  "Start": {
+    "greeting": "Hola, {name}",
+    "empty": "Aquí estarán los planes. Todavía no hay nada."
+  },
+  "Members": {
+    "title": "Miembros",
+    "notYet": "Todavía no ha entrado",
+    "member": "Miembro",
+    "administrator": "Administrador",
+    "role": "Rol",
+    "roleOf": "Rol de {email}",
+    "change": "Cambiar",
+    "inviteTitle": "Invitar a alguien",
+    "inviteExplanation": "Usa la dirección de su cuenta de Google. El Hub no envía ningún correo: avísale tú.",
+    "email": "Correo",
+    "invite": "Invitar"
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "backToStart": "Ir al inicio"
+  }
+}

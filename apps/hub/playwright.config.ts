@@ -9,13 +9,19 @@ export default defineConfig({
   timeout: 10_000,
   forbidOnly: !!process.env.CI,
   reporter: "list",
-  use: { baseURL: `http://localhost:${port}` },
+  use: {
+    baseURL: `http://localhost:${port}`,
+    actionTimeout: 3_000,
+    // Nothing here talks to Google or to anyone else.
+    launchOptions: { args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"] },
+  },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
   // Serves the production build, so run `bun run build` first.
   webServer: {
-    command: `bun --bun next start --port ${port}`,
+    command: "bun tests/server/serve.ts",
+    env: { PORT: String(port) },
     wait: { stdout: /Ready in/ },
-    timeout: 20_000,
+    timeout: 40_000,
     reuseExistingServer: false,
   },
 });

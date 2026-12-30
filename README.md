@@ -6,8 +6,8 @@ and my CV. It will grow from there.
 This repo holds two apps that are published separately:
 
 - **The Site** (`apps/site`), public at `nicolaslara.cl`.
-- **The Hub** (`apps/hub`), a private place for me and the people I invite. It is only a placeholder for
-  now.
+- **The Hub** (`apps/hub`), a private place for me and the people I invite, who enter with Google. Its
+  first section, for plans, comes next.
 
 The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`.
 
@@ -26,6 +26,17 @@ bun install
 bun run dev:site   # http://localhost:3000
 bun run dev:hub    # http://localhost:3001
 ```
+
+The Hub needs a database and its configuration in `apps/hub/.env.local`, which is not committed:
+
+| Variable | What it is |
+|---|---|
+| `DATABASE_URL` | Its Postgres. `bun run --filter hub database` starts one on this computer and says its address |
+| `HUB_SECRET` | At least 32 random characters, which sign the sessions: `openssl rand -base64 32` |
+| `HUB_ADMINISTRATOR` | Google address of the first Administrator |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google sign-in client |
+
+Then `bun run --filter hub migrate` creates the tables and invites the first Administrator.
 
 To run the production version of an app, build both and start one:
 
@@ -56,6 +67,8 @@ The browser tests need Playwright's Chromium once per machine. From `apps/site`:
 bun --bun playwright install --only-shell chromium
 ```
 
+The Hub's tests start their own empty Postgres and a stand-in for Google, so they need no configuration.
+
 Use these scripts, not a plain `bun test`: the browser tests use Playwright's runner. GitHub Actions
 runs the same checks on every pull request.
 
@@ -65,6 +78,9 @@ Each app is its own Vercel project, connected to this repo with its folder as th
 Vercel publishes `main` and gives every pull request a preview. The `vercel.json` of each app makes
 Vercel serve it with Bun 1.4.x; do not add `engines.node` to a `package.json`, which makes Vercel go
 back to Node.
+
+On Vercel, the Hub has the variables of the table above. Previews have their own database and no Google,
+so nobody can enter there. Each deployment of the Hub applies its new migrations before building.
 
 ## Where things are
 
@@ -87,3 +103,13 @@ In `apps/site`:
   language and writes to `public/pdf/`, which is not committed. If a PDF is not exactly one page, the
   build fails.
 - `tests/content/`: content module tests. `tests/browser/`: browser tests.
+
+In `apps/hub`:
+
+- `src/invitations.ts`: who may enter. `src/members.ts`: who is asking, and what only the Administrator
+  may do. Every read or change of private data goes through functions that check it themselves.
+- `src/auth.ts`: Better Auth, which handles the sign-in with Google and the sessions (ADR-0006).
+- `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
+  next change is a new one.
+- `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
+- `tests/`: browser tests. `tests/server/` starts what they need.
