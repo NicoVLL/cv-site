@@ -1,0 +1,7 @@
+#!/bin/sh
+# Writes the public key to recipient.txt and shows the private one, once.
+set -eu -o pipefail
+key=$(age-keygen 2>/dev/null | grep AGE-SECRET-KEY)
+printf '%s\n' "$key" | age-keygen -y > recipient.txt
+echo "Keep this private key. Without it, no copy can be opened:" >&2
+printf '%s\n' "$key"

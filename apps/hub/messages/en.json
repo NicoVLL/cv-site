@@ -29,6 +29,12 @@
     "nothingPast": "No past plans",
     "with": "with {names}"
   },
+  "Backups": {
+    "title": "Backups",
+    "none": "No backup has been made yet.",
+    "last": "The last backup is from {day}.",
+    "see": "See what happened"
+  },
   "Plan": {
     "kind": "{kind, select, idea {Idea} other {Plan}}",
     "new": "{kind, select, idea {New idea} other {New plan}}",

@@ -1,6 +1,6 @@
-// Applies the migrations that this database does not have yet, and invites the
-// first Administrator. Vercel runs it before each build, so the tables are ready
-// before the new code is.
+// Applies the migrations that this database does not have yet, lets the copies be
+// made and invites the first Administrator. Vercel runs it before each build, so
+// the tables are ready before the new code is.
 import { Client } from "pg";
 
 // Neon's pooler does not keep the session that a lock needs.
@@ -21,6 +21,7 @@ try {
     await client.query("insert into migration (name) values ($1)", [file]);
     console.log(`Applied ${file}`);
   }
+  await client.query(await Bun.file(`${import.meta.dir}/backup-role.sql`).text());
   // The first Administrator comes from the configuration. Once there is one,
   // Roles are only changed inside the Hub.
   const administrator = process.env.HUB_ADMINISTRATOR?.trim().toLowerCase();
