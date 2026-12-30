@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { PlanDialog } from "@/components/plan-dialog";
+import { PageDialog } from "@/components/page-dialog";
 import { listNames, othersIn } from "@/components/people";
 import { whenIs } from "@/components/plan-list";
 import { Planning } from "@/components/planning";
@@ -20,7 +20,7 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
   return (
     <>
       <Planning member={member} month={month} day={plan.firstDay ?? undefined} />
-      <PlanDialog title={t("kind", { kind })} back={back}>
+      <PageDialog title={t("kind", { kind })} back={back}>
         <div className="dialog-body">
           <h2>{plan.title}</h2>
           <dl>
@@ -101,7 +101,7 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
             </Link>
           )}
         </footer>
-      </PlanDialog>
+      </PageDialog>
     </>
   );
 }

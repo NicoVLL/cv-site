@@ -8,6 +8,8 @@ export default defineConfig({
   // Everything is local, so a slow test is a broken one.
   timeout: 10_000,
   forbidOnly: !!process.env.CI,
+  // More browsers at once take as long, and starting them all makes the first tests slow.
+  workers: process.env.CI ? undefined : 4,
   reporter: "list",
   use: {
     baseURL: `http://localhost:${port}`,

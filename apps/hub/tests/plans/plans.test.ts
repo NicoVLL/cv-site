@@ -10,6 +10,7 @@ type Plans = typeof import("../../src/plans");
 let database: Awaited<ReturnType<typeof startLocalPostgres>>;
 let plans: Plans;
 let pool: typeof import("../../src/database/pool").pool;
+let transaction: typeof import("../../src/database/pool").transaction;
 
 beforeAll(async () => {
   const databaseDir = join(tmpdir(), "nicolaslara-hub-plans-tests");
@@ -19,7 +20,7 @@ beforeAll(async () => {
   process.env.DATABASE_URL = process.env.DATABASE_URL_UNPOOLED = database.url;
   process.env.HUB_ADMINISTRATOR = "";
   await import("../../src/database/migrate");
-  ({ pool } = await import("../../src/database/pool"));
+  ({ pool, transaction } = await import("../../src/database/pool"));
   plans = await import("../../src/plans");
 }, 30_000);
 
@@ -260,6 +261,94 @@ test("Ideas start with the latest, and are nowhere among the Plans", async () =>
   expect(titles(await plans.plansBetween(eva, "2000-01-01", "2099-12-31"))).toEqual(["Dinner"]);
   expect(titles(await plans.upcomingPlans(eva, "2000-01-01"))).toEqual(["Dinner"]);
   expect(titles(await plans.pastPlans(eva, "2099-12-31"))).toEqual(["Dinner"]);
+});
+
+describe("when a Member is removed", () => {
+  /** Ada removes them, after a warning about what nobody else sees. */
+  const remove = (leaving: { id: string }, administrator: { id: string }, warned: number) =>
+    transaction(async (database) => {
+      if (!(await plans.passOnPlans(database, leaving, administrator, warned))) return false;
+      await database.query("delete from member where id = $1", [leaving.id]);
+      return true;
+    });
+
+  test("what they shared with the Administrator becomes the Administrator's, even if someone else who sees it was invited first", async () => {
+    const [eva, iris, ada] = [await someone(), await someone("member", "Iris"), await someone("administrator", "Ada")];
+    const plan = await plans.createPlan(eva, dinner, [iris.id, ada.id]);
+    const idea = await plans.createIdea(eva, museum, [ada.id]);
+    expect(await remove(eva, ada, 0)).toBe(true);
+
+    expect(await plans.findPlan(ada, plan)).toMatchObject({ ...dinner, isCreator: true, creator: ada, sharedWith: [iris] });
+    expect(await plans.findPlan(ada, idea)).toMatchObject({ ...museum, isCreator: true, creator: ada, sharedWith: [] });
+    expect(await plans.findPlan(iris, plan)).toMatchObject({ isCreator: false, creator: ada });
+    expect(await plans.deletePlan(ada, plan)).toBe(true);
+  });
+
+  test("what the Administrator cannot see passes to whoever was invited first, and the Administrator still cannot see it", async () => {
+    const [ada, iris, noa] = [await someone("administrator", "Ada"), await someone("member", "Iris"), await someone("member", "Noa")];
+    const eva = await someone();
+    const plan = await plans.createPlan(eva, dinner, [noa.id, iris.id]);
+    const idea = await plans.createIdea(eva, museum, [noa.id]);
+    expect(await remove(eva, ada, 0)).toBe(true);
+
+    expect(await plans.findPlan(iris, plan)).toMatchObject({ ...dinner, isCreator: true, creator: iris, sharedWith: [noa] });
+    expect(await plans.findPlan(noa, plan)).toMatchObject({ isCreator: false, creator: iris });
+    expect(await plans.findPlan(noa, idea)).toMatchObject({ ...museum, isCreator: true, creator: noa, sharedWith: [] });
+    for (const id of [plan, idea]) expect(await plans.findPlan(ada, id)).toBeUndefined();
+    expect(await plans.upcomingPlans(ada, "2000-01-01")).toEqual([]);
+    expect(await plans.pendingIdeas(ada)).toEqual([]);
+  });
+
+  test("what nobody else sees is counted, Plans and Ideas alike, and deleted", async () => {
+    const [eva, iris, ada] = [await someone(), await someone("member", "Iris"), await someone("administrator", "Ada")];
+    const own = [await plans.createPlan(eva, dinner), await plans.createIdea(eva, museum)];
+    // It was shared once, but nobody is left to keep it.
+    const unshared = await plans.createPlan(eva, trip, [iris.id]);
+    await plans.stopSharingPlan(eva, unshared, iris.id);
+    await plans.createPlan(eva, dinner, [iris.id]);
+    await plans.createPlan(iris, trip);
+
+    expect(await plans.countUnshared(eva)).toBe(3);
+    expect(await remove(eva, ada, 3)).toBe(true);
+    for (const id of [...own, unshared]) {
+      for (const person of [eva, iris, ada]) expect(await plans.findPlan(person, id)).toBeUndefined();
+    }
+    expect(await plans.countUnshared(eva)).toBe(0);
+    expect(await plans.countUnshared(iris)).toBe(2);
+  });
+
+  test("nothing changes if what would be deleted is no longer what the warning said", async () => {
+    const [eva, iris, ada] = [await someone(), await someone("member", "Iris"), await someone("administrator", "Ada")];
+    const shared = await plans.createPlan(eva, dinner, [iris.id]);
+    const own = await plans.createIdea(eva, museum);
+    expect(await remove(eva, ada, 0)).toBe(false);
+    expect(await plans.findPlan(eva, shared)).toMatchObject({ isCreator: true, sharedWith: [iris] });
+    expect(await plans.findPlan(eva, own)).toBeDefined();
+    expect(await remove(eva, ada, 1)).toBe(true);
+  });
+
+  test("what others shared with them stays with the others", async () => {
+    const [eva, iris, ada] = [await someone(), await someone("member", "Iris"), await someone("administrator", "Ada")];
+    const id = await plans.createPlan(iris, dinner, [eva.id]);
+    expect(await remove(eva, ada, 0)).toBe(true);
+    expect(await plans.findPlan(iris, id)).toMatchObject({ isCreator: true, sharedWith: [] });
+  });
+
+  test("a Plan they stop sharing at that very moment does not reach whoever lost it", async () => {
+    const [eva, iris, ada] = [await someone(), await someone("member", "Iris"), await someone("administrator", "Ada")];
+    const id = await plans.createPlan(eva, dinner, [iris.id]);
+    const change = await pool.connect();
+    await change.query("begin");
+    await change.query("delete from plan_share where plan_id = $1", [id]);
+    const removal = remove(eva, ada, 0);
+    await Bun.sleep(100);
+    await change.query("commit");
+    change.release();
+    // By then nobody else sees it, which is not what the warning said.
+    expect(await removal).toBe(false);
+    expect(await plans.findPlan(iris, id)).toBeUndefined();
+    expect(await plans.findPlan(eva, id)).toBeDefined();
+  });
 });
 
 test("something that is not the address of any Plan finds nothing", async () => {

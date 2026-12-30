@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { pool } from "./database/pool";
 import type { Member } from "./members";
 
@@ -195,6 +196,46 @@ export async function stopSharingPlan(asker: Asker, id: string, person: string) 
     [asker.id, id, person],
   );
   return rowCount === 1;
+}
+
+const isUnshared = `${isCreator} and not exists (select from plan_share where plan_share.plan_id = plan.id)`;
+
+/** How many Plans and Ideas of a Member nobody else sees: all that an Administrator may know about them. */
+export async function countUnshared(member: Asker, database: Pick<PoolClient, "query"> = pool) {
+  const { rows } = await database.query<{ count: number }>(
+    `select count(*)::int as count from plan where ${isUnshared}`,
+    [member.id],
+  );
+  return rows[0]!.count;
+}
+
+/**
+ * What happens to the Plans and Ideas of a Member whom the Administrator is
+ * removing. Each one passes to the Administrator, if they see it, or else to
+ * whoever was invited first among those who do. What nobody else sees is deleted.
+ *
+ * If that is not as many as the warning said, it changes nothing and returns false.
+ */
+export async function passOnPlans(database: PoolClient, leaving: Asker, administrator: Asker, warned: number) {
+  // Until the transaction ends, others can read Plans, but not change who sees them.
+  await database.query("lock table plan, plan_share in share row exclusive mode");
+  if ((await countUnshared(leaving, database)) !== warned) return false;
+  await database.query(`delete from plan where ${isUnshared}`, [leaving.id]);
+  await database.query(
+    `with heir as (
+       select distinct on (plan_id) plan_id, member_id
+       from plan_share join plan on plan.id = plan_share.plan_id
+       where ${isCreator}
+       order by plan_id, member_id = $2 desc, member_id
+     ), inherited as (
+       update plan set creator_id = heir.member_id from heir
+       where plan.id = heir.plan_id returning plan.id, plan.creator_id
+     )
+     delete from plan_share using inherited
+     where plan_share.plan_id = inherited.id and plan_share.member_id = inherited.creator_id`,
+    [leaving.id, administrator.id],
+  );
+  return true;
 }
 
 const values = (plan: PlanDetails | (IdeaDetails & typeof noDate)) => [
