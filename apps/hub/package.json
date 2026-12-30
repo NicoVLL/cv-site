@@ -6,6 +6,7 @@
     "dev": "bun --bun next dev --port 3001",
     "build": "bun --bun next build",
     "start": "bun --bun next start --port 3001",
+    "database": "bun src/database/local.ts",
     "migrate": "bun src/database/migrate.ts",
     "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit",
     "test": "bun --bun playwright test"
@@ -15,6 +16,7 @@
     "better-auth": "1.7.32",
     "design": "workspace:*",
     "next": "16.5.3",
+    "next-intl": "4.17.4",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -27,6 +29,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "embedded-postgres": "18.7.0-beta.19",
     "typescript": "7.1.2"
   }
 }
