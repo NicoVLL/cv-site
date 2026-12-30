@@ -4,6 +4,7 @@ import { addMonths, formatDay, isDay, isMonth, monthOf, weeksOf } from "@/calend
 import type { Member } from "@/members";
 import { pendingIdeas, plansBetween, upcomingPlans, type Day, type Plan } from "@/plans";
 import { today as findToday } from "@/today";
+import { BackupNotice } from "./backup-notice";
 import { LockIcon, NextIcon, PlusIcon, PreviousIcon } from "./icons";
 import { PlanList, planAddress } from "./plan-list";
 
@@ -111,6 +112,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
       </section>
 
       <aside className="side">
+        <BackupNotice member={member} />
         <section className="phone-only" aria-labelledby="selected-day">
           <h2 id="selected-day">{longDay(selected)}</h2>
           {plansOn(selected).length ? (

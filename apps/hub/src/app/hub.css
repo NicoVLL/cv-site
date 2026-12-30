@@ -153,6 +153,10 @@ a.quiet-button {
   font-size: inherit;
 }
 
+.planning .side .notice {
+  margin: 0;
+}
+
 .planning .side > a {
   color: inherit;
 }

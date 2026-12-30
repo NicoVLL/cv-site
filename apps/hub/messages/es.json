@@ -29,6 +29,12 @@
     "nothingPast": "No hay planes pasados",
     "with": "con {names}"
   },
+  "Backups": {
+    "title": "Copias de seguridad",
+    "none": "Todavía no se ha hecho ninguna copia.",
+    "last": "La última copia es del {day}.",
+    "see": "Ver qué pasó"
+  },
   "Plan": {
     "kind": "{kind, select, idea {Idea} other {Plan}}",
     "new": "{kind, select, idea {Nueva idea} other {Nuevo plan}}",

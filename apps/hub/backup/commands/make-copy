@@ -1,0 +1,9 @@
+#!/bin/sh
+# Writes hub.dump.age, which only the private key of recipient.txt opens.
+set -eu -o pipefail
+
+# Sessions are left out: after a restore, everyone enters again. Owners and
+# grants too, because the new database has its own.
+pg_dump --format=custom --no-owner --no-acl \
+  --exclude-table-data=session --exclude-table-data=verification "$DATABASE_URL" |
+  age --encrypt --recipients-file recipient.txt --output hub.dump.age

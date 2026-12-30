@@ -1,0 +1,4 @@
+#!/bin/sh
+# Tells the Hub that there is a new copy. Only once it is stored.
+set -eu
+psql --quiet --set ON_ERROR_STOP=1 --command "insert into backup default values" "$DATABASE_URL"

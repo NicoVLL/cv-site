@@ -1,0 +1,36 @@
+# Makes a copy of the Hub's database. The private repo hub-backups calls it every
+# day, and keeps the copies, the logs and the address of the database.
+name: Hub backup
+
+on:
+  workflow_call:
+    secrets:
+      database-url:
+        required: true
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Otherwise it would be the repo that calls.
+          repository: NicoVLL/nicolaslara.cl
+          persist-credentials: false
+      - run: docker build --tag hub-backup apps/hub/backup
+      - run: docker run --rm --env DATABASE_URL --volume "$PWD/apps/hub/backup:/copy" hub-backup make-copy
+        env:
+          DATABASE_URL: ${{ secrets.database-url }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hub-copy
+          path: apps/hub/backup/hub.dump.age
+          if-no-files-found: error
+          # GitHub removes it then.
+          retention-days: 90
+      - run: docker run --rm --env DATABASE_URL hub-backup record-copy
+        env:
+          DATABASE_URL: ${{ secrets.database-url }}

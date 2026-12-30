@@ -1,0 +1,10 @@
+#!/bin/sh
+# Takes the owner's address of the database, gives hub_backup a new password and
+# writes the address with which it makes the copies. Nobody has to see it.
+set -eu -o pipefail
+read -r owner
+password=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
+# Neon's pooler does not keep the session that a copy needs.
+direct=$(printf '%s' "$owner" | tr -d '\r' | sed 's/-pooler\././')
+echo "alter role hub_backup login password '$password'" | psql --quiet --set ON_ERROR_STOP=1 "$direct"
+printf '%s' "$direct" | sed -E "s#//[^@]+@#//hub_backup:$password@#"

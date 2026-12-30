@@ -70,6 +70,7 @@ bun --bun playwright install --only-shell chromium
 ```
 
 The Hub's tests start their own empty Postgres and a stand-in for Google, so they need no configuration.
+`test:plans` also restores a backup, for which Docker has to be running.
 
 Use these scripts, not a plain `bun test`: the browser tests use Playwright's runner. GitHub Actions
 runs the same checks on every pull request.
@@ -83,6 +84,60 @@ back to Node.
 
 On Vercel, the Hub has the variables of the table above. Previews have their own database and no Google,
 so nobody can enter there. Each deployment of the Hub applies its new migrations before building.
+
+## Back up and restore the Hub
+
+Every day, the private repo [`hub-backups`](https://github.com/NicoVLL/hub-backups) runs
+`.github/workflows/hub-backup.yml`, which copies the Hub's whole database except the open sessions. Each
+copy is encrypted, is kept there as an artifact of its run, and is removed by GitHub after 90 days
+(ADR-0007).
+
+**If the copies stop**, the Hub tells the Administrator above the upcoming Plans once the last one is too
+old. GitHub also emails when a run fails.
+
+The programs are in a Docker image, so there is nothing else to install. From the root:
+
+```sh
+docker build --tag hub-backup apps/hub/backup
+```
+
+### Restore
+
+1. In `hub-backups`, open the latest good run under Actions, download `hub-copy` and unzip it. In a
+   terminal, go to the folder of `hub.dump.age`.
+2. Create an empty database, such as a new Neon project, with the same version of Postgres or a newer
+   one. Never restore over the one in use; the command refuses a database that has anything in it.
+3. Run this. It asks for the private key and then for the address of the empty database, the one without
+   `-pooler`. With no address, it only checks that the key opens the copy.
+
+   ```sh
+   docker run --rm -it -v "${PWD}:/copy" hub-backup restore-copy
+   ```
+
+4. Look at the `member` table before anyone enters: whoever was removed after the copy is there again.
+5. In Vercel, set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` of Production to the new database and deploy.
+   Everyone has to enter again.
+6. Let the copies be made from the new database, as below.
+
+### Set up
+
+These are only needed once, or to replace a key or a password.
+
+- **The key.** This writes the public half to `apps/hub/backup/recipient.txt`, to commit, and shows the
+  private one, to keep in the password manager; in PowerShell, add `| Set-Clipboard` to copy it without
+  showing it. Older copies still need the older key.
+
+  ```sh
+  docker run --rm -v "${PWD}/apps/hub/backup:/copy" hub-backup new-key
+  ```
+
+- **The access.** Paste the address of the production database and press Enter. This gives `hub_backup`,
+  who can only read and say when a copy was made, a new password, and saves its address as the secret of
+  `hub-backups` without showing it.
+
+  ```sh
+  docker run --rm -i hub-backup allow-copies | gh secret set HUB_DATABASE_URL --repo NicoVLL/hub-backups
+  ```
 
 ## Where things are
 
@@ -119,6 +174,8 @@ In `apps/hub`:
   `src/components/planning.tsx`. In `src/app/members/`, the one that removes a Member is drawn over the
   list in `src/components/member-list.tsx`.
 - `src/auth.ts`: Better Auth, which handles the sign-in with Google and the sessions (ADR-0006).
+- `backup/`: the image that makes and restores the copies, one file per command. `src/backups.ts`: when the
+  last one is too old.
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.
 - `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
