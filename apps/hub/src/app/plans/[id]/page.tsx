@@ -10,7 +10,7 @@ import { share, stopSharing } from "../actions";
 import { loadPlanPage } from "./plan-page";
 
 export default async function PlanPage(props: PageProps<"/plans/[id]">) {
-  const { member, plan, month, back, address } = await loadPlanPage(props);
+  const { member, plan, kind, month, back, address } = await loadPlanPage(props);
   const t = await getTranslations("Plan");
   const locale = await getLocale();
   const others = othersIn(plan, member);
@@ -19,13 +19,17 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
 
   return (
     <>
-      <Planning member={member} month={month} day={plan.firstDay} />
-      <PlanDialog title={t("plan")} back={back}>
+      <Planning member={member} month={month} day={plan.firstDay ?? undefined} />
+      <PlanDialog title={t("kind", { kind })} back={back}>
         <div className="dialog-body">
           <h2>{plan.title}</h2>
           <dl>
-            <dt>{t("when")}</dt>
-            <dd>{whenIs(plan, locale, await today())}</dd>
+            {plan.firstDay !== null && (
+              <>
+                <dt>{t("when")}</dt>
+                <dd>{whenIs(plan, locale, await today())}</dd>
+              </>
+            )}
             {(plan.place || plan.mapUrl) && (
               <>
                 <dt>{t("place")}</dt>
@@ -49,7 +53,7 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
             <dd>{others.length ? listNames([t("you"), ...others], locale) : t("onlyYou")}</dd>
             {!plan.isCreator && (
               <>
-                <dt>{t("createdBy")}</dt>
+                <dt>{t("createdBy", { kind })}</dt>
                 <dd>{plan.creator.name}</dd>
               </>
             )}
@@ -83,9 +87,19 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
               {t("delete")}
             </Link>
           )}
-          <Link className="button" href={address("/edit")} scroll={false} prefetch={false}>
+          <Link
+            className={kind === "idea" ? "quiet-button" : "button"}
+            href={address("/edit")}
+            scroll={false}
+            prefetch={false}
+          >
             {t("edit")}
           </Link>
+          {kind === "idea" && (
+            <Link className="button" href={address("/date")} scroll={false} prefetch={false}>
+              {t("giveDate")}
+            </Link>
+          )}
         </footer>
       </PlanDialog>
     </>

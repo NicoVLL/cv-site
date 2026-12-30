@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { formatDay, type Month } from "@/calendar";
 import type { Member } from "@/members";
-import type { Day, Plan } from "@/plans";
+import type { Day, Idea, Plan } from "@/plans";
 import { listNames, othersIn } from "./people";
 
 const yearOf = (day: Day) => day.slice(0, 4);
@@ -24,7 +24,7 @@ export function whenIs({ firstDay, lastDay, time }: Plan, locale: string, today:
 }
 
 interface Props {
-  plans: Plan[];
+  plans: (Plan | Idea)[];
   /** Whoever is looking at them. */
   member: Member;
   today: Day;
@@ -36,10 +36,12 @@ interface Props {
 export async function PlanList({ plans, member, today, month, isOfOneDay }: Props) {
   const locale = await getLocale();
   const t = await getTranslations("Planning");
-  const details = (plan: Plan) => {
+  const details = (plan: Plan | Idea) => {
     const others = othersIn(plan, member);
+    // An Idea has none, and the other is already said.
+    const omitsDay = plan.firstDay === null || (isOfOneDay && plan.firstDay === plan.lastDay);
     return [
-      ...(isOfOneDay && plan.firstDay === plan.lastDay ? [plan.time, plan.place] : [whenIs(plan, locale, today)]),
+      ...(omitsDay ? [plan.time, plan.place] : [whenIs(plan, locale, today)]),
       others.length > 0 && t("with", { names: listNames(others, locale) }),
     ]
       .filter(Boolean)
@@ -51,7 +53,7 @@ export async function PlanList({ plans, member, today, month, isOfOneDay }: Prop
         <li key={plan.id}>
           <Link href={planAddress(plan, month)} scroll={false} prefetch={false}>
             {plan.title}
-            <small className="secondary">{details(plan)}</small>
+            {details(plan) && <small className="secondary">{details(plan)}</small>}
           </Link>
         </li>
       ))}
@@ -59,5 +61,5 @@ export async function PlanList({ plans, member, today, month, isOfOneDay }: Prop
   );
 }
 
-/** Where a Plan opens. The month is what stays behind it. */
-export const planAddress = (plan: Plan, month?: Month) => `/plans/${plan.id}${month ? `?month=${month}` : ""}`;
+/** Where a Plan or an Idea opens. The month is what stays behind it. */
+export const planAddress = (plan: Plan | Idea, month?: Month) => `/plans/${plan.id}${month ? `?month=${month}` : ""}`;

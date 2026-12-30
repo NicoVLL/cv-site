@@ -156,6 +156,17 @@ a.quiet-button {
   color: inherit;
 }
 
+.planning .side header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* The button is taller than the title, which keeps the height of the others. */
+.planning .side .icon-button {
+  margin: -0.5rem -0.5rem -0.25rem 0;
+}
+
 .plan-list a {
   display: block;
   margin: 0 -0.5rem;

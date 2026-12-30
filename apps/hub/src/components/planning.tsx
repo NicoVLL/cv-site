@@ -2,14 +2,14 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { addMonths, formatDay, isDay, isMonth, monthOf, weeksOf } from "@/calendar";
 import type { Member } from "@/members";
-import { plansBetween, upcomingPlans, type Day, type Plan } from "@/plans";
+import { pendingIdeas, plansBetween, upcomingPlans, type Day, type Plan } from "@/plans";
 import { today as findToday } from "@/today";
 import { LockIcon, NextIcon, PlusIcon, PreviousIcon } from "./icons";
 import { PlanList, planAddress } from "./plan-list";
 
 type Parameter = string | string[] | undefined;
 
-/** The month with its Plans, and what comes next. Dialogs open on top of it. */
+/** The month with its Plans, what comes next and the Ideas. Dialogs open on top of it. */
 export async function Planning(props: { member: Member; month?: Parameter; day?: Parameter }) {
   const { member } = props;
   const t = await getTranslations("Planning");
@@ -19,9 +19,10 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
   const month = isMonth(props.month) ? props.month : monthOf(isDay(props.day) ? props.day : today);
   const weeks = weeksOf(month);
   const [firstDay, lastDay] = [weeks[0]![0]!, weeks.at(-1)!.at(-1)!];
-  const [plans, upcoming] = await Promise.all([
+  const [plans, upcoming, ideas] = await Promise.all([
     plansBetween(member, firstDay, lastDay),
     upcomingPlans(member, today),
+    pendingIdeas(member),
   ]);
 
   const isShown = (day: Day) => day >= firstDay && day <= lastDay;
@@ -124,6 +125,19 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
             <PlanList plans={upcoming} member={member} today={today} month={month} />
           ) : (
             <p className="secondary">{t("nothingUpcoming")}</p>
+          )}
+        </section>
+        <section aria-labelledby="ideas">
+          <header>
+            <h2 id="ideas">{t("ideas")}</h2>
+            <Link className="icon-button" href={`/ideas/new?month=${month}`} scroll={false} aria-label={t("newIdea")}>
+              <PlusIcon />
+            </Link>
+          </header>
+          {ideas.length ? (
+            <PlanList plans={ideas} member={member} today={today} month={month} />
+          ) : (
+            <p className="secondary">{t("noIdeas")}</p>
           )}
         </section>
         <Link href="/plans/past">{t("past")}</Link>

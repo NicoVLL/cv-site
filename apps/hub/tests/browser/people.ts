@@ -24,6 +24,10 @@ export const administrator: GoogleAccount = {
 
 /** Goes through the whole sign-in, except for Google's own pages. */
 export async function enter(page: Page, account: GoogleAccount) {
+  // Each entry comes from an address of its own, as different people's do.
+  // Better Auth refuses more than a hundred in a row from the same one.
+  const [a, b, c] = crypto.getRandomValues(new Uint8Array(3));
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${a}.${b}.${c}` });
   const start = await page.request.post("/sign-in", { maxRedirects: 0 });
   const google = new URL(start.headers().location!);
   expect(google.origin).toBe("https://accounts.google.com");
