@@ -4,6 +4,9 @@ import type { Locale } from "next-intl";
 // links must never learn a temporary address.
 const site = "https://nicolaslara.cl";
 
+/** The private side, which is another app. */
+export const hubAddress = "https://hub.nicolaslara.cl";
+
 /** What follows the language in the address of each page. */
 export const pagePaths = { home: "", cv: "/cv" };
 export type PageName = keyof typeof pagePaths;

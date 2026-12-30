@@ -36,6 +36,17 @@ h1 {
   max-width: 42rem;
 }
 
+/* Found by whoever looks for it, without competing with the rest. */
+.aside {
+  margin-top: 0.75rem;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+
+.aside a {
+  color: inherit;
+}
+
 /* Stays in view while the content is read. */
 .side > div {
   position: sticky;
