@@ -8,8 +8,15 @@ export class ContentError extends Error {
 
 type Report = (where: string, problem: string) => void;
 
-/** Reports what is wrong with a value. A missing field arrives as `undefined`. */
-type Check = (value: unknown, where: string, report: Report) => void;
+/**
+ * Reports what is wrong with a value. A missing field arrives as `undefined`.
+ * `Content` is what the value is when there is nothing to report.
+ */
+interface Check<Content> {
+  (value: unknown, where: string, report: Report): void;
+  /** Never set: it is only how TypeScript remembers `Content`. */
+  content?: Content;
+}
 
 type Fields = Record<string, unknown>;
 
@@ -21,7 +28,7 @@ const isMissing = (value: unknown) =>
 
 /** `subject` goes before the problem, for places that the path does not explain. */
 const text =
-  (subject = ""): Check =>
+  (subject = ""): Check<string> =>
   (value, where, report) => {
     if (isMissing(value)) report(where, `${subject}is missing or empty`);
     else if (typeof value !== "string") report(where, `${subject}must be text; try quoting it`);
@@ -31,12 +38,13 @@ const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
 const isMonth = (value: unknown): value is string =>
   typeof value === "string" && monthPattern.test(value);
 
-const month: Check = (value, where, report) => {
+/** Months are written as `2024-08`. */
+const month: Check<string> = (value, where, report) => {
   if (isMissing(value)) report(where, "is missing or empty");
   else if (!isMonth(value)) report(where, `"${value}" is not a month such as 2024-08`);
 };
 
-const webAddress: Check = (value, where, report) => {
+const webAddress: Check<string> = (value, where, report) => {
   if (isMissing(value)) report(where, "is missing or empty");
   else if (typeof value !== "string" || !/^https?:\/\//.test(value) || !URL.canParse(value)) {
     report(where, `"${value}" is not a web address such as https://example.com`);
@@ -44,19 +52,19 @@ const webAddress: Check = (value, where, report) => {
 };
 
 const optional =
-  (check: Check): Check =>
+  <Content>(check: Check<Content>): Check<Content | undefined> =>
   (value, where, report) => {
     if (value !== undefined) check(value, where, report);
   };
 
 const fields =
-  (checks: Record<string, Check>): Check =>
+  <Content>(checks: { [Name in keyof Content]: Check<Content[Name]> }): Check<Content> =>
   (value, where, report) => {
     if (isMissing(value)) return report(where, "is missing or empty");
     const known = Object.keys(checks);
     if (!isFields(value)) return report(where, `must have the fields ${known.join(", ")}`);
 
-    for (const [name, check] of Object.entries(checks)) {
+    for (const [name, check] of Object.entries<Check<unknown>>(checks)) {
       check(value[name], `${where} > ${name}`, report);
     }
     // Otherwise a misspelled optional field would silently drop content.
@@ -72,7 +80,7 @@ function idOf(item: unknown): string | undefined {
 }
 
 const list =
-  (check: Check): Check =>
+  <Item>(check: Check<Item>): Check<Item[]> =>
   (value, where, report) => {
     if (!Array.isArray(value)) return report(where, "must be a list; write [] if it is empty");
     const seen = new Set<string>();
@@ -84,10 +92,11 @@ const list =
     });
   };
 
+/** A period without an end is still going on. */
 const period = { start: month, end: optional(month) };
 
 const endsAfterStart =
-  (check: Check): Check =>
+  <Content>(check: Check<Content>): Check<Content> =>
   (value, where, report) => {
     check(value, where, report);
     if (!isFields(value) || !isMonth(value.start) || !isMonth(value.end)) return;
@@ -187,16 +196,17 @@ function collectProblems<Content>(read: (report: Report) => Content) {
   return content;
 }
 
-function parseFile(name: string, source: string, check: Check, report: Report): unknown {
+/** The result is only `Content` if nothing was reported, so use it inside `collectProblems`. */
+function parseFile<Content>(name: string, source: string, check: Check<Content>, report: Report) {
   let content: unknown;
   try {
     content = Bun.YAML.parse(source);
   } catch (error) {
     report(name, `is not valid YAML: ${error instanceof Error ? error.message : error}`);
-    return undefined;
+    return undefined as Content;
   }
   check(content, name, report);
-  return content;
+  return content as Content;
 }
 
 /** Reads the text of both files of the CV. */
@@ -212,7 +222,4 @@ export function parseContent(sources: { careerRecord: string; cv: string }) {
 
 /** Reads the text of the Home's file. */
 export const parseHome = (source: string) =>
-  collectProblems((report) => parseFile("home.yaml", source, homeFile, report)) as Record<
-    "greeting" | "about" | "purpose",
-    Record<"es" | "en", string>
-  >;
+  collectProblems((report) => parseFile("home.yaml", source, homeFile, report));
