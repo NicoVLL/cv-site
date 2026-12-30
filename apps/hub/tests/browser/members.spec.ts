@@ -16,6 +16,8 @@ test("the Administrator sees who has entered and who has not yet", async ({ page
   const eva = someone("Eva");
   await enter(page, administrator);
   await page.getByRole("link", { name: "Miembros" }).click();
+  // Going there again before it opens would interrupt it.
+  await expect(page.getByRole("heading", { level: 1, name: "Miembros" })).toBeVisible();
   await invite(page, eva.email);
   await expect(row(page, eva.email)).toContainText("Todavía no ha entrado");
 
