@@ -131,12 +131,13 @@ These are only needed once, or to replace a key or a password.
   docker run --rm -v "${PWD}/apps/hub/backup:/copy" hub-backup new-key
   ```
 
-- **The access.** Paste the address of the production database and press Enter. This gives `hub_backup`,
-  who can only read and say when a copy was made, a new password, and saves its address as the secret of
-  `hub-backups` without showing it.
+- **The access.** With the address of the production database in the clipboard, run this in PowerShell. It
+  gives `hub_backup`, who can only read and say when a copy was made, a new password, and saves its
+  address as the secret of `hub-backups` without showing it.
 
-  ```sh
-  docker run --rm -i hub-backup allow-copies | gh secret set HUB_DATABASE_URL --repo NicoVLL/hub-backups
+  ```powershell
+  $access = Get-Clipboard | docker run --rm -i hub-backup allow-copies
+  if ($access) { $access | gh secret set HUB_DATABASE_URL --repo NicoVLL/hub-backups }
   ```
 
 ## Where things are
