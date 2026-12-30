@@ -195,19 +195,19 @@ test.describe("on a phone", () => {
   });
 });
 
-test("every screen of the Plans is accessible, light and dark", async ({ page, browser }) => {
-  await enterAsNewMember(page, browser);
-  await create(page, { Título: "Viaje", Desde: day(0), Hasta: day(3), "Enlace de Google Maps": "https://example.com" });
-  await create(page, { Título: "Cena", Desde: day(1), Hora: "20:30" });
-  await upcoming(page).getByRole("link", { name: /Viaje/ }).click();
-  await expect(dialog(page)).toBeVisible();
-  const address = new URL(page.url()).pathname;
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`every screen of the Plans is accessible, ${colorScheme}`, async ({ page, browser }) => {
+    await enterAsNewMember(page, browser);
+    await create(page, { Título: "Viaje", Desde: day(0), Hasta: day(3), "Enlace de Google Maps": "https://example.com" });
+    await create(page, { Título: "Cena", Desde: day(1), Hora: "20:30" });
+    await upcoming(page).getByRole("link", { name: /Viaje/ }).click();
+    await expect(dialog(page)).toBeVisible();
+    const address = new URL(page.url()).pathname;
 
-  for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     for (const path of ["/", "/plans/past", "/plans/new", address, `${address}/edit`, `${address}/delete`]) {
       await page.goto(path);
-      expect((await new AxeBuilder({ page }).analyze()).violations, `${path} ${colorScheme}`).toEqual([]);
+      expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
     }
-  }
-});
+  });
+}

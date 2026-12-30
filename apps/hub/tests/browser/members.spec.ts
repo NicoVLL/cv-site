@@ -78,8 +78,10 @@ test("inviting someone again changes nothing", async ({ page }) => {
 
 async function changeRole(page: Page, email: string, role: string) {
   await row(page, email).getByRole("combobox").selectOption(role);
+  // Reloading before the answer arrives could cancel the change.
+  const answer = page.waitForResponse((response) => response.request().method() === "POST");
   await row(page, email).getByRole("button", { name: "Cambiar" }).click();
-  await page.waitForLoadState("networkidle");
+  await (await answer).finished();
   await page.reload();
   await expect(row(page, email).getByRole("combobox").locator("option:checked")).toHaveText(role);
 }
