@@ -16,24 +16,43 @@ export interface PlanDetails {
   notes: string | null;
 }
 
+/** A Member, as the others see them. */
+export interface Person {
+  id: string;
+  name: string;
+}
+
 export interface Plan extends PlanDetails {
   id: string;
+  creator: Person;
+  /** Everyone else who sees it, by name. */
+  sharedWith: Person[];
+  /** Whether whoever is asking created it, and so can delete and share it. */
+  isCreator: boolean;
 }
 
 /** Whoever is asking. Nothing here answers without knowing it. */
 type Asker = Pick<Member, "id">;
 
 /**
- * Who sees and edits a Plan, and who can delete it (ADR-0005). In every query
- * below, $1 is whoever is asking. A Role never counts, not even the
- * Administrator's.
+ * Who sees and edits a Plan, and who deletes it and decides who sees it
+ * (ADR-0005). In every query below, $1 is whoever is asking. A Role never
+ * counts, not even the Administrator's.
  */
-const isVisible = "plan.creator_id = $1";
-const isDeletable = "plan.creator_id = $1";
+const isCreator = "plan.creator_id = $1";
+const isVisible = `(${isCreator} or exists (
+  select from plan_share where plan_share.plan_id = plan.id and plan_share.member_id = $1
+))`;
 
+const asPerson = "json_build_object('id', person.id::text, 'name', person.name)";
 const select = `
   select id, title, first_day::text as "firstDay", last_day::text as "lastDay",
-    to_char(time, 'HH24:MI') as time, place, map_url as "mapUrl", notes
+    to_char(time, 'HH24:MI') as time, place, map_url as "mapUrl", notes,
+    ${isCreator} as "isCreator",
+    (select ${asPerson} from person where person.id = plan.creator_id) as creator,
+    (select coalesce(json_agg(${asPerson} order by person.name, person.id), '[]')
+     from plan_share join person on person.id = plan_share.member_id
+     where plan_share.plan_id = plan.id) as "sharedWith"
   from plan where ${isVisible}`;
 const inOrder = "order by first_day, time nulls first, created_at";
 const latestFirst = "order by first_day desc, time desc nulls last, created_at desc";
@@ -66,11 +85,19 @@ export async function findPlan(asker: Asker, id: string): Promise<Plan | undefin
   return rows[0];
 }
 
-export async function createPlan(asker: Asker, plan: PlanDetails) {
+/** Only its creator sees it, unless it says who else does. */
+export async function createPlan(asker: Asker, plan: PlanDetails, sharedWith: string[] = []) {
   const { rows } = await pool.query<{ id: string }>(
-    `insert into plan (creator_id, title, first_day, last_day, time, place, map_url, notes)
-     values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
-    [asker.id, ...values(plan)],
+    `with created as (
+       insert into plan (creator_id, title, first_day, last_day, time, place, map_url, notes)
+       values ($1, $2, $3, $4, $5, $6, $7, $8) returning id
+     ), shared as (
+       insert into plan_share (plan_id, member_id)
+       select created.id, person.id from created, person
+       where person.id::text = any($9::text[]) and person.id <> $1
+     )
+     select id from created`,
+    [asker.id, ...values(plan), sharedWith],
   );
   return rows[0]!.id;
 }
@@ -87,7 +114,43 @@ export async function editPlan(asker: Asker, id: string, plan: PlanDetails) {
 
 /** Whether there was such a Plan and the asker could delete it. */
 export async function deletePlan(asker: Asker, id: string) {
-  const { rowCount } = await pool.query(`delete from plan where ${isDeletable} and id::text = $2`, [asker.id, id]);
+  const { rowCount } = await pool.query(`delete from plan where ${isCreator} and id::text = $2`, [asker.id, id]);
+  return rowCount === 1;
+}
+
+/** Everyone the asker can share with: the Members who have entered. */
+export async function peopleToShareWith(asker: Asker) {
+  const { rows } = await pool.query<Person>("select id, name from person where id <> $1 order by name, id", [asker.id]);
+  return rows;
+}
+
+/** Whether there was such a Plan and the asker decides who sees it. */
+export async function sharePlan(asker: Asker, id: string, person: string) {
+  const { rowCount } = await pool.query(
+    `with own as (
+       select id from plan where ${isCreator} and id::text = $2
+     ), shared as (
+       insert into plan_share (plan_id, member_id)
+       select own.id, person.id from own, person where person.id::text = $3 and person.id <> $1
+       on conflict do nothing
+     )
+     select from own`,
+    [asker.id, id, person],
+  );
+  return rowCount === 1;
+}
+
+/** Whether there was such a Plan and the asker decides who sees it. */
+export async function stopSharingPlan(asker: Asker, id: string, person: string) {
+  const { rowCount } = await pool.query(
+    `with own as (
+       select id from plan where ${isCreator} and id::text = $2
+     ), stopped as (
+       delete from plan_share using own where plan_share.plan_id = own.id and plan_share.member_id::text = $3
+     )
+     select from own`,
+    [asker.id, id, person],
+  );
   return rowCount === 1;
 }
 

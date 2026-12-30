@@ -130,6 +130,7 @@ a.quiet-button {
 /* The month, and what comes next beside it. */
 .planning {
   --private: light-dark(#6b727b, #8a9099);
+  --shared: light-dark(#28639f, #7fb2ea);
   max-width: none;
   padding: 0;
   font-size: 0.875rem;
@@ -334,15 +335,26 @@ a.quiet-button {
   background: var(--private);
 }
 
+.plan.shared::before {
+  background: var(--shared);
+}
+
 .plan.long,
 .plan.long:hover {
   background: light-dark(#6b727b, #5d636b);
   color: #ffffff;
 }
 
+.plan.long.shared,
+.plan.long.shared:hover {
+  background: #28639f;
+}
+
 dialog {
   width: min(31rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
+  /* So the footer never covers the field in use. */
+  scroll-padding-bottom: 4.5rem;
   padding: 0;
   border: 1px solid var(--hairline);
   border-radius: 6px;
@@ -364,11 +376,14 @@ dialog > header {
 }
 
 dialog footer {
+  position: sticky;
+  bottom: 0;
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
   border-top: 1px solid var(--hairline);
+  background: var(--background);
 }
 
 .dialog-body {
@@ -395,6 +410,48 @@ dialog dl {
 
 dialog dt {
   color: var(--secondary);
+}
+
+.people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+
+.sharing {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sharing legend {
+  padding: 0;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+
+.check input {
+  flex: none;
+  width: 1.1rem;
+  min-height: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--shared, #28639f);
+}
+
+.small {
+  font-size: 0.8125rem;
 }
 
 .notes {
@@ -557,6 +614,14 @@ textarea {
     height: 6px;
     border-radius: 50%;
     background: var(--private);
+  }
+
+  .dots .shared {
+    background: var(--shared);
+  }
+
+  .check {
+    min-height: 2.75rem;
   }
 
   .when {

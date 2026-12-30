@@ -7,7 +7,7 @@ This repo holds two apps that are published separately:
 
 - **The Site** (`apps/site`), public at `nicolaslara.cl`.
 - **The Hub** (`apps/hub`), a private place for me and the people I invite, who enter with Google. Each
-  one keeps their plans there, in a month calendar.
+  one keeps their plans there, in a month calendar, and shares them with whom they choose.
 
 The domain language lives in `CONTEXT.md` and architectural decisions in `docs/adr/`.
 

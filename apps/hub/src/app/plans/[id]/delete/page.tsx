@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { PlanDialog } from "@/components/plan-dialog";
 import { Planning } from "@/components/planning";
 import { removePlan } from "../../actions";
@@ -7,11 +8,12 @@ import { loadPlanPage } from "../plan-page";
 
 export default async function DeletePlanPage(props: PageProps<"/plans/[id]/delete">) {
   const { member, plan, month, back } = await loadPlanPage(props);
+  if (!plan.isCreator) notFound();
   const t = await getTranslations("Plan");
 
   return (
     <>
-      <Planning member={member} month={month} />
+      <Planning member={member} month={month} day={plan.firstDay} />
       <PlanDialog title={t("deleting")} back={back}>
         <div className="dialog-body">
           <p>{t("confirmDelete", { title: plan.title })}</p>

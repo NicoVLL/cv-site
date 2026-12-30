@@ -5,16 +5,19 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { PlanFormState } from "@/app/plans/actions";
 import { firstDayAllowed, lastDayAllowed } from "@/calendar";
+import type { Person } from "@/plans";
 
 interface Props {
   save: (state: PlanFormState, form: FormData) => Promise<PlanFormState>;
   initial: PlanFormState["values"];
   back: string;
+  /** Who a new Plan can be shared with. Afterwards, that is decided in the Plan itself. */
+  people?: Person[];
 }
 
-export function PlanForm({ save, initial, back }: Props) {
+export function PlanForm({ save, initial, back, people }: Props) {
   const t = useTranslations("Plan");
-  const [{ values, problem }, submit, isSaving] = useActionState(save, { values: initial });
+  const [{ values, sharedWith, problem }, submit, isSaving] = useActionState(save, { values: initial });
   const [firstDay, setFirstDay] = useState(initial.firstDay);
 
   return (
@@ -77,6 +80,24 @@ export function PlanForm({ save, initial, back }: Props) {
           {t("notes")}
           <textarea name="notes" rows={3} maxLength={5000} defaultValue={values.notes} />
         </label>
+        {people && (
+          <fieldset className="sharing">
+            <legend>{t("share")}</legend>
+            <p>{t("startsPrivate")}</p>
+            {people.map(({ id, name }) => (
+              <label key={id} className="check">
+                <input
+                  type="checkbox"
+                  name="sharedWith"
+                  value={id}
+                  defaultChecked={sharedWith?.includes(id)}
+                />
+                {name}
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <p className="secondary small">{t("databaseOwner")}</p>
       </div>
       <footer>
         <Link className="quiet-button" href={back} scroll={false}>

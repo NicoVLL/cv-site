@@ -4,6 +4,7 @@ import { PlanDialog } from "@/components/plan-dialog";
 import { PlanForm } from "@/components/plan-form";
 import { Planning } from "@/components/planning";
 import { requireMember } from "@/members";
+import { peopleToShareWith } from "@/plans";
 import { today } from "@/today";
 import { savePlan } from "../actions";
 
@@ -22,6 +23,7 @@ export default async function NewPlanPage({ searchParams }: PageProps<"/plans/ne
           save={savePlan.bind(null, null)}
           initial={{ title: "", firstDay: day, lastDay: "", time: "", place: "", mapUrl: "", notes: "" }}
           back={back}
+          people={await peopleToShareWith(member)}
         />
       </PlanDialog>
     </>

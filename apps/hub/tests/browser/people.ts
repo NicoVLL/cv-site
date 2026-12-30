@@ -46,9 +46,9 @@ export async function invite(browser: Browser, email: string) {
 }
 
 /** Enters as a new Member, who has no Plans yet. */
-export async function enterAsNewMember(page: Page, browser: Browser) {
-  const eva = someone("Eva");
-  await invite(browser, eva.email);
-  await enter(page, eva);
-  return eva;
+export async function enterAsNewMember(page: Page, browser: Browser, name = "Eva") {
+  const account = someone(name);
+  await invite(browser, account.email);
+  await enter(page, account);
+  return account;
 }

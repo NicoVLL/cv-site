@@ -23,7 +23,8 @@
     "upcoming": "Upcoming",
     "nothingUpcoming": "No upcoming plans",
     "past": "Past plans",
-    "nothingPast": "No past plans"
+    "nothingPast": "No past plans",
+    "with": "with {names}"
   },
   "Plan": {
     "plan": "Plan",
@@ -47,6 +48,15 @@
     "save": "Save",
     "cancel": "Cancel",
     "confirmDelete": "Delete “{title}”? This cannot be undone.",
+    "you": "You",
+    "createdBy": "Created by",
+    "share": "Share with",
+    "shareAction": "Share",
+    "shareWith": "Share with {name}",
+    "stopSharing": "Stop sharing",
+    "stopSharingWith": "Stop sharing with {name}",
+    "startsPrivate": "Only you will see it, unless you share it.",
+    "databaseOwner": "Nicolás maintains the Hub's database and could technically read what you store.",
     "problems": {
       "title": "The title is missing.",
       "days": "A valid day is missing.",
