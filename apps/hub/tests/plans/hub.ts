@@ -1,5 +1,5 @@
-// What the tests of the Hub's modules share: an empty database of their own and
-// the people in it. The script loads this file before all of them, so the
+// What the tests of the Hub's modules share: an empty database of their own, and
+// people, Plans and Ideas to put in it. The script loads this file before all of them, so the
 // database stops only after the last one.
 import { afterAll } from "bun:test";
 import { rm } from "node:fs/promises";
@@ -55,9 +55,8 @@ export async function invited(role: "member" | "administrator" = "member") {
   return { id: rows[0]!.id, email, googleId };
 }
 
-/** A Member, as they are after entering with Google. */
-export async function someone(role: "member" | "administrator" = "member", name = "Eva") {
-  const { id, email, googleId } = await invited(role);
+/** What Better Auth stores when someone enters. It calls them as Google does. */
+export async function storeAccount(googleId: string, name: string, email: string) {
   await pool.query('insert into "user" (id, name, email, "emailVerified") values ($1, $2, $3, true)', [
     googleId,
     name,
@@ -67,6 +66,12 @@ export async function someone(role: "member" | "administrator" = "member", name 
     `insert into account (id, "accountId", "providerId", "userId", "updatedAt") values ($1, $1, 'google', $1, now())`,
     [googleId],
   );
+}
+
+/** A Member, as they are after entering with Google. */
+export async function someone(role: "member" | "administrator" = "member", name = "Eva") {
+  const { id, email, googleId } = await invited(role);
+  await storeAccount(googleId, name, email);
   await pool.query("update member set google_id = $2 where id = $1", [id, googleId]);
   return { id, name };
 }

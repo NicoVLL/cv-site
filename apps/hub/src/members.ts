@@ -24,7 +24,7 @@ export interface GoogleAccount {
 /** Whoever is asking. What only an Administrator may do checks their Role by itself. */
 type Asker = Pick<Member, "id">;
 
-/** What Better Auth stores of the Google account that a Member enters with. */
+/** Finds the account that Better Auth stores for a Member, by the Google account that took their invitation. */
 const isTheirAccount = `account."providerId" = 'google' and account."accountId" = member.google_id`;
 const members = `
   select member.id, member.email, member.role, "user".name
@@ -85,23 +85,23 @@ export async function memberToRemove(asker: Asker, id: string) {
 /**
  * Makes a change if the asker is an Administrator, or else returns undefined.
  * Until it ends no other change starts, so two Administrators cannot take each
- * other's Role at once. As nobody can do it to themselves, there is always one.
+ * other's Role at once. As long as no change lets the asker lose their own Role,
+ * there is always one.
  */
 async function asAdministrator<T>(asker: Asker, change: (database: PoolClient) => Promise<T>) {
   return transaction(async (database) => {
-    // Not "for update": whoever is creating a Plan needs their row, and both would wait for each other.
-    const { rows } = await database.query<Asker>(
-      "select id from member where role = 'administrator' order by id for no key update",
-    );
-    return rows.some(({ id }) => id === asker.id) ? change(database) : undefined;
+    // Others can still read the Members and create Plans.
+    await database.query("lock table member in share row exclusive mode");
+    const { rowCount } = await database.query("select from member where id = $1 and role = 'administrator'", [asker.id]);
+    return rowCount ? change(database) : undefined;
   });
 }
 
 /** Lets an address enter. If it was already invited, nothing changes. Whether the asker may invite. */
 export async function inviteMember(asker: Asker, address: string, role: Role) {
-  const email = address.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new Error("That is not an address.");
   const invited = await asAdministrator(asker, async (database) => {
+    const email = address.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new Error("That is not an address.");
     await database.query("insert into member (email, role) values ($1, $2) on conflict (email) do nothing", [email, role]);
     return true;
   });
@@ -121,7 +121,7 @@ export async function changeRole(asker: Asker, id: string, role: Role) {
 /**
  * Removes a Member and everything about them, except what others still see. If
  * the warning did not say how many Plans and Ideas would be deleted now, it is
- * outdated and nothing changes. It is refused if the asker is not an
+ * outdated and nothing changes. Someone already gone counts as removed. It is refused if the asker is not an
  * Administrator or is removing themselves.
  */
 export async function removeMember(

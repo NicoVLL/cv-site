@@ -1,7 +1,7 @@
 // The module that decides who is a Member and what an Administrator may do about
-// it, with a database of its own.
+// it, with a real database.
 import { describe, expect, test } from "bun:test";
-import { dinner, invited, members, museum, plans, pool, someone, trip } from "./hub";
+import { dinner, invited, members, museum, plans, pool, someone, storeAccount, trip } from "./hub";
 
 /** Someone with a Google account that Google has verified. */
 const visitor = (email = `${crypto.randomUUID()}@example.com`) => ({ id: crypto.randomUUID(), email, emailVerified: true });
@@ -42,6 +42,14 @@ describe("an invitation", () => {
     expect(await members.useInvitation(eva)).toBe(true);
     expect(await members.useInvitation(visitor(email))).toBe(false);
     expect(await members.useInvitation({ ...eva, email: visitor().email, emailVerified: false })).toBe(true);
+  });
+
+  test("is not taken by someone who already used another one", async () => {
+    const [own, other] = [await invited(), await invited()];
+    const eva = visitor(own.email);
+    await members.useInvitation(eva);
+    expect(await members.useInvitation({ ...eva, email: other.email })).toBe(true);
+    expect(await members.useInvitation(visitor(other.email))).toBe(true);
   });
 
   test("is only for one of two accounts that use it at once", async () => {
@@ -150,12 +158,7 @@ test("nothing that Google said about a removed Member is left, and they enter ag
   const [ada, { id, email, googleId }] = [await someone("administrator", "Ada"), await invited()];
   const eva = { ...visitor(email), id: googleId };
   await members.useInvitation(eva);
-  // As Better Auth does when someone enters.
-  await pool.query('insert into "user" (id, name, email, "emailVerified") values ($1, $2, $3, true)', [googleId, "Eva", email]);
-  await pool.query(
-    `insert into account (id, "accountId", "providerId", "userId", "updatedAt") values ($1, $1, 'google', $1, now())`,
-    [googleId],
-  );
+  await storeAccount(googleId, "Eva", email);
   expect(await members.findMember(googleId)).toMatchObject({ id, name: "Eva" });
 
   expect(await members.removeMember(ada, id, 0)).toBe("removed");

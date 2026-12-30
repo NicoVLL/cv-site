@@ -1,4 +1,4 @@
-// The module that decides who sees and changes Plans, with a database of its own.
+// The module that decides who sees and changes Plans, with a real database.
 import { describe, expect, test } from "bun:test";
 import { database, dinner, invited, museum, picnic, plans, someone, trip } from "./hub";
 

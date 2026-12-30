@@ -165,12 +165,13 @@ In `apps/site`:
 In `apps/hub`:
 
 - `src/session.ts`: who is making a request. `src/members.ts`: who may enter, and what only the
-  Administrator may do. Every read or change of private data asks who wants it and checks it by itself.
+  Administrator may do. What pages and actions use to read or change private data checks by itself who
+  is asking.
 - `src/plans.ts`: Plans and Ideas, who sees and changes each one, and who keeps them when a Member is
   removed (ADR-0005). Nothing else reads them.
   An Idea is stored as a Plan with no date, so giving it one keeps everything else.
 - `src/calendar.ts`: days as text, such as `2027-03-14`, so no time zone moves them. `src/today.ts`: what
-  day it is where the device is.
+  day it is, or was, where the device is.
 - `src/app/plans/`, `src/app/ideas/`: each dialog is a page of its own, drawn over the month in
   `src/components/planning.tsx`. In `src/app/members/`, the one that removes a Member is drawn over the
   list in `src/components/member-list.tsx`.
@@ -180,5 +181,5 @@ In `apps/hub`:
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.
 - `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
-- `tests/plans/`: tests of the Plans and Members modules. `tests/browser/`: browser tests, and `tests/server/` starts
-  what they need.
+- `tests/plans/`: tests of the Plans and Members modules. `tests/browser/`: browser tests, and
+  `tests/server/` starts what they need.

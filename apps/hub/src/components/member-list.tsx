@@ -8,8 +8,8 @@ import { requireMember } from "@/session";
 
 /** Everyone who may enter. Only the Administrator sees it. */
 export async function MemberList() {
-  const administrator = await requireMember();
-  const members = (await listMembers(administrator)) ?? notFound();
+  const asker = await requireMember();
+  const members = (await listMembers(asker)) ?? notFound();
   const t = await getTranslations("Members");
 
   return (
@@ -22,7 +22,7 @@ export async function MemberList() {
               <p>{member.name ?? member.email}</p>
               <p className="secondary">{member.name ? member.email : t("notYet")}</p>
             </div>
-            {member.id === administrator.id ? (
+            {member.id === asker.id ? (
               <p className="secondary">{t(member.role)}</p>
             ) : (
               <div className="member-actions">
