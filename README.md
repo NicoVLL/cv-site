@@ -172,8 +172,8 @@ In `apps/hub`:
   An Idea is stored as a Plan with no date, so giving it one keeps everything else.
 - `src/calendar.ts`: days as text, such as `2027-03-14`, so no time zone moves them. `src/today.ts`: what
   day it is where the device is.
-- `src/calendar-view.ts`: the month and the selected day that stay behind a dialog, and the addresses of
-  the calendar and its dialogs, which nothing else writes.
+- `src/calendar-view.ts`: the month and the selected day that stay behind a dialog, and the addresses that
+  keep them. Nothing else writes the address of a month, a day or a dialog over them.
 - `src/app/plans/`, `src/app/ideas/`: each dialog is a page of its own, drawn over the month in
   `src/components/planning.tsx`. In `src/app/members/`, the one that removes a Member is drawn over the
   list in `src/components/member-list.tsx`.
@@ -183,5 +183,5 @@ In `apps/hub`:
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.
 - `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
-- `tests/calendar/`: tests of what the calendar shows. `tests/plans/`: tests of the Plans module. `tests/browser/`: browser tests, and `tests/server/` starts
-  what they need.
+- `tests/calendar/`: tests of what the calendar shows. `tests/plans/`: tests of the Plans module.
+  `tests/browser/`: browser tests, and `tests/server/` starts what they need.

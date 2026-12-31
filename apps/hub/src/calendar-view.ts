@@ -8,19 +8,19 @@ import type { Day } from "./plans";
  */
 export interface CalendarView {
   month: Month;
-  /** On a phone, the day whose Plans are listed. */
+  /** Where a new Plan starts and, on a phone, the day whose Plans are listed. */
   day: Day;
 }
 
 /**
- * The view that an address asks for. What is missing or makes no sense comes from
- * the other day, except when the month is another one, which starts on the 1st.
+ * The view that an address asks for. Whatever it lacks, or makes no sense, comes
+ * from `otherwise`, or is the 1st if that day is of another month.
  */
 export function viewFrom(asked: { month?: unknown; day?: unknown }, otherwise: Day): CalendarView {
-  const day = isDay(asked.day) ? asked.day : otherwise;
-  const month = isMonth(asked.month) ? asked.month : monthOf(day);
-  const days = weeksOf(month).flat();
-  return { month, day: [day, otherwise].find((one) => days.includes(one)) ?? `${month}-01` };
+  const askedDay = isDay(asked.day) ? asked.day : undefined;
+  const month = isMonth(asked.month) ? asked.month : monthOf(askedDay ?? otherwise);
+  if (askedDay && weeksOf(month).flat().includes(askedDay)) return { month, day: askedDay };
+  return { month, day: monthOf(otherwise) === month ? otherwise : `${month}-01` };
 }
 
 /** The month of a day, with that day selected. */

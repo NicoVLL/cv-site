@@ -20,7 +20,7 @@ export default async function GiveDatePage(props: PageProps<"/plans/[id]/date">)
       <PageDialog title={t("giveDate")} back={back}>
         <PlanForm
           kind="date"
-          save={saveDate.bind(null, plan.id)}
+          save={saveDate.bind(null, plan.id, view)}
           initial={{ title: plan.title, firstDay: "", lastDay: "", time: "", place: "", mapUrl: "", notes: "" }}
           back={back}
         />

@@ -57,18 +57,23 @@ export async function saveIdea(
 
   if (id === null) await createIdea(member, idea, sharedWith);
   else if (!(await editIdea(member, id, idea))) notFound();
-  redirect(await addressBehind(view));
+  redirect(calendarAddress(await viewBehind(view)));
 }
 
 /** Turns an Idea into a Plan. */
-export async function saveDate(id: string, _: PlanFormState, form: FormData): Promise<PlanFormState> {
+export async function saveDate(
+  id: string,
+  view: CalendarView,
+  _: PlanFormState,
+  form: FormData,
+): Promise<PlanFormState> {
   const member = await requireMember();
   const { values } = readForm(form);
   const { read: date, problem } = readDate(values);
   if (problem) return { values, problem };
 
   // If someone else has just given it one, the Plan shows it.
-  if (!(await giveDate(member, id, date))) redirect(planAddress(id));
+  if (!(await giveDate(member, id, date))) redirect(planAddress(id, await viewBehind(view)));
   redirect(calendarAddress(viewOf(date.firstDay)));
 }
 
@@ -76,7 +81,7 @@ export async function saveDate(id: string, _: PlanFormState, form: FormData): Pr
 export async function removePlan(id: string, view: CalendarView) {
   const member = await requireMember();
   if (!(await deletePlan(member, id))) notFound();
-  redirect(await addressBehind(view));
+  redirect(calendarAddress(await viewBehind(view)));
 }
 
 export async function share(id: string, person: string) {
@@ -92,7 +97,7 @@ export async function stopSharing(id: string, person: string) {
 }
 
 /** The view comes from the browser, which may send anything. */
-const addressBehind = async (view: CalendarView) => calendarAddress(viewFrom(view, await today()));
+const viewBehind = async (view: CalendarView) => viewFrom(view, await today());
 
 const readForm = (form: FormData) => ({
   values: Object.fromEntries(

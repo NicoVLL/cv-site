@@ -199,10 +199,13 @@ test.describe("on a phone", () => {
     await page.getByRole("link", { name: "sábado, 15 de marzo, 1 plan" }).click();
     const selected = page.locator("section", { has: page.getByRole("heading", { name: "sábado, 15 de marzo" }) });
     // While a dialog is open, the page behind it is only there for the eyes.
-    const closeWith = async (name: string) => {
-      await dialog(page).getByRole("link", { name }).click();
+    const isBack = async () => {
       await expect(dialog(page)).toHaveCount(0);
       await expect(selected).toBeVisible();
+    };
+    const closeWith = async (name: string) => {
+      await dialog(page).getByRole("link", { name }).click();
+      await isBack();
     };
 
     const ideas = page.getByRole("region", { name: "Ideas" });
@@ -211,8 +214,7 @@ test.describe("on a phone", () => {
     await ideas.getByRole("link", { name: "Nueva idea" }).click();
     await dialog(page).getByLabel("Título").fill("Museo");
     await dialog(page).getByRole("button", { name: "Guardar" }).click();
-    await expect(dialog(page)).toHaveCount(0);
-    await expect(selected).toBeVisible();
+    await isBack();
     await ideas.getByRole("link", { name: "Museo" }).click();
     await closeWith("Cerrar");
 
@@ -227,7 +229,7 @@ test.describe("on a phone", () => {
     await selected.getByRole("link", { name: "Viaje" }).click();
     await dialog(page).getByRole("link", { name: "Eliminar" }).click();
     await dialog(page).getByRole("button", { name: "Eliminar" }).click();
-    await expect(dialog(page)).toHaveCount(0);
+    await isBack();
     await expect(selected).toContainText("Sin planes");
   });
 });

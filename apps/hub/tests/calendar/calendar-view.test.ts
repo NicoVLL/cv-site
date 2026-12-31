@@ -25,13 +25,15 @@ describe("what an address asks for", () => {
     expect(viewFrom({ day: "2098-03-12" }, today)).toEqual({ month: "2098-03", day: "2098-03-12" });
   });
 
-  test("nothing, which leads to the other day", () => {
+  test("nothing, which leads to the day given for that", () => {
     expect(viewFrom({}, today)).toEqual({ month: "2098-04", day: "2098-04-20" });
   });
 
-  test("only a month, which selects the other day if it shows there, or else the 1st", () => {
+  test("only a month, which selects the day given if it is of that month, or else the 1st", () => {
     expect(viewFrom({ month: "2098-04" }, today)).toEqual({ month: "2098-04", day: "2098-04-20" });
     expect(viewFrom({ month: "2098-03" }, today)).toEqual({ month: "2098-03", day: "2098-03-01" });
+    // It shows in March, but whoever goes to March did not choose it.
+    expect(viewFrom({ month: "2098-03" }, "2098-02-28")).toEqual({ month: "2098-03", day: "2098-03-01" });
   });
 
   test("a day that does not show in the month, which is ignored", () => {
