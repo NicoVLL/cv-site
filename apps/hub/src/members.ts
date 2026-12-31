@@ -1,7 +1,4 @@
-import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
-import { cache } from "react";
-import { getAuth } from "./auth";
+import type { PoolClient } from "pg";
 import { pool, transaction } from "./database/pool";
 import { countUnshared, passOnPlans } from "./plans";
 
@@ -16,98 +13,137 @@ export interface Member {
   name: string | null;
 }
 
+/** A Google account that wants to enter. */
+export interface GoogleAccount {
+  /** Google's number for the account. Unlike the address, it never changes. */
+  id: string;
+  email: string;
+  emailVerified: boolean;
+}
+
+/** Whoever is asking. What only an Administrator may do checks their Role by itself. */
+type Asker = Pick<Member, "id">;
+
+/** Finds the account that Better Auth stores for a Member, by the Google account that took their invitation. */
+const isTheirAccount = `account."providerId" = 'google' and account."accountId" = member.google_id`;
 const members = `
   select member.id, member.email, member.role, "user".name
   from member
-  left join account on account."providerId" = 'google' and account."accountId" = member.google_id
+  left join account on ${isTheirAccount}
   left join "user" on "user".id = account."userId"`;
 
-/**
- * Who is making this request, or undefined if they may not be here. It asks the
- * database every time, so whoever stops being a Member is out at once.
- */
-export const currentMember = cache(async () => {
-  const requestHeaders = await headers();
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
-  if (!session) return undefined;
-  const { rows } = await pool.query<Member>(`${members} where "user".id = $1`, [session.user.id]);
+/** The Member that Better Auth knows by this id, or undefined if they no longer are one. */
+export async function findMember(userId: string): Promise<Member | undefined> {
+  const { rows } = await pool.query<Member>(`${members} where "user".id = $1`, [userId]);
   return rows[0];
-});
-
-// The functions below check who is asking by themselves, so a page or an action
-// cannot forget to.
-
-/** Whoever has not entered is sent to the entry. */
-export async function requireMember() {
-  return (await currentMember()) ?? redirect("/");
-}
-
-async function requireAdministrator() {
-  const member = await requireMember();
-  if (member.role !== "administrator") notFound();
-  return member;
-}
-
-/** Everyone who may enter, for the Administrator. */
-export async function listMembers() {
-  const administrator = await requireAdministrator();
-  const { rows } = await pool.query<Member>(`${members} order by member.id`);
-  return { administrator, members: rows };
-}
-
-/** Lets an address enter. If it was already invited, nothing changes. */
-export async function inviteMember(address: string, role: Role) {
-  await requireAdministrator();
-  const email = address.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new Error("That is not an address.");
-  await pool.query("insert into member (email, role) values ($1, $2) on conflict (email) do nothing", [email, role]);
-}
-
-/** Nobody can change their own Role, so there is always an Administrator. */
-export async function changeRole(id: string, role: Role) {
-  const administrator = await requireAdministrator();
-  if (id === administrator.id) throw new Error("Nobody can change their own Role.");
-  await pool.query("update member set role = $2 where id = $1", [id, role]);
 }
 
 /**
- * Someone the Administrator could remove, and how many Plans and Ideas would be
- * deleted because nobody else sees them. Undefined if there is no such Member or
- * it is whoever is asking.
+ * Whether the account may enter: with the invitation it already used or, if
+ * there is none, with an unused one for its address, which it takes.
  */
-export async function memberToRemove(id: string) {
-  const administrator = await requireAdministrator();
+export async function useInvitation({ id, email, emailVerified }: GoogleAccount) {
+  // Two accounts could try to use the same invitation at once, so it is checked
+  // as it is taken. The address is all that links them, so Google must have verified it.
+  const { rowCount } = await pool.query(
+    `update member set google_id = $1
+     where id = (
+       select id from member where google_id = $1 or email = $2
+       order by google_id = $1 desc nulls last limit 1
+     ) and (google_id = $1 or (google_id is null and $3))`,
+    [id, email.toLowerCase(), emailVerified],
+  );
+  return rowCount === 1;
+}
+
+// In the two queries below, $1 is whoever is asking.
+const isAskedByAdministrator =
+  "exists (select from member asker where asker.id = $1 and asker.role = 'administrator')";
+
+/** Everyone who may enter. Undefined if the asker is not an Administrator. */
+export async function listMembers(asker: Asker): Promise<Member[] | undefined> {
+  const { rows } = await pool.query<Member>(`${members} where ${isAskedByAdministrator} order by member.id`, [asker.id]);
+  // An Administrator would at least find themselves.
+  return rows.length ? rows : undefined;
+}
+
+/**
+ * Someone the asker could remove, and how many Plans and Ideas would be deleted
+ * because nobody else sees them. Undefined if there is no such Member, if it is
+ * the asker or if the asker is not an Administrator.
+ */
+export async function memberToRemove(asker: Asker, id: string) {
   // As text, because the id comes from an address and may be anything.
-  const { rows } = await pool.query<Member>(`${members} where member.id::text = $1`, [id]);
+  const { rows } = await pool.query<Member>(
+    `${members} where ${isAskedByAdministrator} and member.id::text = $2 and member.id <> $1`,
+    [asker.id, id],
+  );
   const member = rows[0];
-  if (!member || member.id === administrator.id) return undefined;
-  return { member, unshared: await countUnshared(member) };
+  return member && { member, unshared: await countUnshared(member) };
+}
+
+/**
+ * Makes a change if the asker is an Administrator, or else returns undefined.
+ * Until it ends no other change starts, so two Administrators cannot take each
+ * other's Role at once. As long as no change lets the asker lose their own Role,
+ * there is always one.
+ */
+async function asAdministrator<T>(asker: Asker, change: (database: PoolClient) => Promise<T>) {
+  return transaction(async (database) => {
+    // Others can still read the Members and create Plans.
+    await database.query("lock table member in share row exclusive mode");
+    const { rowCount } = await database.query("select from member where id = $1 and role = 'administrator'", [asker.id]);
+    return rowCount ? change(database) : undefined;
+  });
+}
+
+/** Lets an address enter. If it was already invited, nothing changes. Whether the asker may invite. */
+export async function inviteMember(asker: Asker, address: string, role: Role) {
+  const invited = await asAdministrator(asker, async (database) => {
+    const email = address.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new Error("That is not an address.");
+    await database.query("insert into member (email, role) values ($1, $2) on conflict (email) do nothing", [email, role]);
+    return true;
+  });
+  return invited ?? false;
+}
+
+/** Whether the asker may change it. Nobody can change their own Role. */
+export async function changeRole(asker: Asker, id: string, role: Role) {
+  if (id === asker.id) return false;
+  const changed = await asAdministrator(asker, async (database) => {
+    await database.query("update member set role = $2 where id::text = $1", [id, role]);
+    return true;
+  });
+  return changed ?? false;
 }
 
 /**
  * Removes a Member and everything about them, except what others still see. If
- * the warning did not say how many Plans and Ideas would be deleted now, it
- * changes nothing and returns false.
+ * the warning did not say how many Plans and Ideas would be deleted now, it is
+ * outdated and nothing changes. Someone already gone counts as removed. It is refused if the asker is not an
+ * Administrator or is removing themselves.
  */
-export async function removeMember(id: string, warned: number) {
-  const administrator = await requireAdministrator();
-  // Nobody can remove themselves, and someone else may have just removed them.
-  if (!(await memberToRemove(id))) return true;
-  return transaction(async (database) => {
-    if (!(await passOnPlans(database, { id }, administrator, warned))) return false;
-    // Two Administrators could be removing each other, and one has to stay.
-    const { rowCount } = await database.query("select from member where id = $1 and role = 'administrator'", [
-      administrator.id,
-    ]);
-    if (!rowCount) throw new Error("Only an Administrator can remove a Member.");
+export async function removeMember(
+  asker: Asker,
+  id: string,
+  warned: number,
+): Promise<"removed" | "outdated" | "refused"> {
+  if (id === asker.id) return "refused";
+  const result = await asAdministrator(asker, async (database) => {
+    const { rows } = await database.query<Asker>("select id from member where id::text = $1", [id]);
+    const leaving = rows[0];
+    // Someone else may have just removed them.
+    if (!leaving) return "removed";
+    if (!(await passOnPlans(database, leaving, asker, warned))) return "outdated";
     // Their name, their address and their open sessions, which Better Auth keeps.
     await database.query(
       `delete from "user" using account, member
-       where account."userId" = "user".id and account."providerId" = 'google'
-         and account."accountId" = member.google_id and member.id = $1`,
-      [id],
+       where account."userId" = "user".id and ${isTheirAccount} and member.id = $1`,
+      [leaving.id],
     );
-    await database.query("delete from member where id = $1", [id]);
-    return true;
+    await database.query("delete from member where id = $1", [leaving.id]);
+    return "removed";
   });
+  return result ?? "refused";
 }

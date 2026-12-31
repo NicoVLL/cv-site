@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { viewFrom } from "@/calendar-view";
-import { requireMember } from "@/members";
 import { findPlan } from "@/plans";
+import { requireMember } from "@/session";
 import { today } from "@/today";
 
 /**

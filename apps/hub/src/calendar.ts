@@ -50,8 +50,8 @@ export function weeksOf(month: Month) {
   return weeks;
 }
 
-/** Sweden writes its dates as we store them. */
-export const todayIn = (timeZone: string): Day => new Date().toLocaleDateString("sv-SE", { timeZone });
+/** What day it is somewhere at some moment. Sweden writes its dates as we store them. */
+export const dayIn = (timeZone: string, moment: Date): Day => moment.toLocaleDateString("sv-SE", { timeZone });
 
 export function formatDay(day: Day, locale: string, options: Intl.DateTimeFormatOptions) {
   const language = locale === "es" ? "es-CL" : "en-GB";

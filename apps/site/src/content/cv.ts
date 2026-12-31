@@ -4,54 +4,13 @@ import { parseContent } from "./problems";
 
 export type Language = "es" | "en";
 
-type Translated = Record<Language, string>;
+type Content = ReturnType<typeof parseContent>;
 
-/** Months are written as `2024-08`. A period without an end is still going on. */
-interface Period {
-  start: string;
-  end?: string;
-}
+/** A job or an Academic Project. */
+type Activity = Content["careerRecord"]["jobs" | "academicProjects"][number];
+type ActivitySelection = Content["cv"]["jobs" | "academicProjects"][number];
 
-interface Activity {
-  id: string;
-  location?: Translated;
-  roles: (Period & { title: Translated })[];
-  technologies?: string[];
-  achievements?: (Translated & { id: string })[];
-}
-
-interface CareerRecord {
-  person: {
-    name: string;
-    location: string;
-    email: string;
-    phone: string;
-    links: { label: string; url: string }[];
-  };
-  jobs: (Activity & { company: string })[];
-  academicProjects: (Activity & { name: string; organization?: string })[];
-  education: (Period & { id: string; institution: string; degree: Translated })[];
-  skills: { id: string; name: Translated; items: string[] }[];
-  languages: { id: string; name: Translated; level: Translated }[];
-}
-
-interface ActivitySelection {
-  id: string;
-  achievements?: string[];
-}
-
-interface CvSelection {
-  headline: Translated;
-  summary: Translated;
-  jobs: ActivitySelection[];
-  academicProjects: ActivitySelection[];
-  education: string[];
-  skills: { id: string; items: string[] }[];
-  languages: string[];
-  interests?: Translated;
-}
-
-const present: Translated = { es: "actualidad", en: "Present" };
+const present: Record<Language, string> = { es: "actualidad", en: "Present" };
 
 // The content has been checked by now, so every selected id exists.
 const find = <Entry extends { id: string }>(entries: Entry[], id: string) =>
@@ -64,9 +23,7 @@ export type Cv = ReturnType<typeof resolveCv>;
  * a `ContentError` that lists every problem in them.
  */
 export function resolveCv(sources: { careerRecord: string; cv: string }, language: Language) {
-  const content = parseContent(sources);
-  const record = content.careerRecord as CareerRecord;
-  const cv = content.cv as CvSelection;
+  const { careerRecord: record, cv } = parseContent(sources);
 
   const monthFormat = new Intl.DateTimeFormat(language, {
     month: "short",
@@ -74,7 +31,7 @@ export function resolveCv(sources: { careerRecord: string; cv: string }, languag
     timeZone: "UTC", // `new Date("2024-08")` is midnight UTC
   });
   const formatMonth = (month: string) => monthFormat.format(new Date(month));
-  const formatPeriod = ({ start, end }: Period) =>
+  const formatPeriod = ({ start, end }: { start: string; end?: string }) =>
     `${formatMonth(start)} – ${end ? formatMonth(end) : present[language]}`;
 
   // Without selected Achievements, only the titles and dates are left.

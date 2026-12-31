@@ -10,6 +10,7 @@ export const hubAddress = "https://hub.nicolaslara.cl";
 /** What follows the language in the address of each page. */
 export const pagePaths = { home: "", cv: "/cv" };
 export type PageName = keyof typeof pagePaths;
+export const pageNames = Object.keys(pagePaths) as PageName[];
 
 export const pageAddress = (page: PageName, locale: Locale) =>
   `${site}/${locale}${pagePaths[page]}`;

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { isDay } from "@/calendar";
 import { calendarAddress, planAddress, viewFrom, viewOf, type CalendarView } from "@/calendar-view";
-import { requireMember } from "@/members";
 import {
   createIdea,
   createPlan,
@@ -17,6 +16,7 @@ import {
   type IdeaDetails,
   type PlanDate,
 } from "@/plans";
+import { requireMember } from "@/session";
 import { today } from "@/today";
 
 const fields = ["title", "firstDay", "lastDay", "time", "place", "mapUrl", "notes"] as const;

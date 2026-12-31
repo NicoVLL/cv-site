@@ -1,7 +1,7 @@
 import { TopBar } from "design/top-bar";
 import { getLocale, getTranslations } from "next-intl/server";
 import { chooseLanguage } from "@/i18n/actions";
-import { currentMember } from "@/members";
+import { currentMember } from "@/session";
 
 export async function HubBar() {
   const t = await getTranslations("HubBar");

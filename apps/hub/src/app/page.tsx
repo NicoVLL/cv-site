@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { viewFrom } from "@/calendar-view";
 import { Planning } from "@/components/planning";
-import { currentMember } from "@/members";
+import { currentMember } from "@/session";
 import { today } from "@/today";
 
 export default async function StartPage({ searchParams }: PageProps<"/">) {

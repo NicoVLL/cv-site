@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { PlanList } from "@/components/plan-list";
-import { requireMember } from "@/members";
 import { pastPlans } from "@/plans";
+import { requireMember } from "@/session";
 import { today as findToday } from "@/today";
 
 export default async function PastPlansPage() {

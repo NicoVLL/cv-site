@@ -208,6 +208,7 @@ test.describe("on a phone", () => {
       await isBack();
     };
 
+    await isBack();
     const ideas = page.getByRole("region", { name: "Ideas" });
     await ideas.getByRole("link", { name: "Nueva idea" }).click();
     await closeWith("Cancelar");
