@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { formatDay, type Month } from "@/calendar";
+import { formatDay } from "@/calendar";
+import { planAddress, type CalendarView } from "@/calendar-view";
 import type { Member } from "@/members";
 import type { Day, Idea, Plan } from "@/plans";
 import { listNames, othersIn } from "./people";
@@ -28,12 +29,13 @@ interface Props {
   /** Whoever is looking at them. */
   member: Member;
   today: Day;
-  month?: Month;
+  /** What stays behind the Plan that is opened, if the list is next to the calendar. */
+  view?: CalendarView;
   /** Set when the day is already said above the list, so it is not repeated. */
   isOfOneDay?: boolean;
 }
 
-export async function PlanList({ plans, member, today, month, isOfOneDay }: Props) {
+export async function PlanList({ plans, member, today, view, isOfOneDay }: Props) {
   const locale = await getLocale();
   const t = await getTranslations("Planning");
   const details = (plan: Plan | Idea) => {
@@ -51,7 +53,7 @@ export async function PlanList({ plans, member, today, month, isOfOneDay }: Prop
     <ul className="plan-list">
       {plans.map((plan) => (
         <li key={plan.id}>
-          <Link href={planAddress(plan, month)} scroll={false} prefetch={false}>
+          <Link href={planAddress(plan.id, view)} scroll={false} prefetch={false}>
             {plan.title}
             {details(plan) && <small className="secondary">{details(plan)}</small>}
           </Link>
@@ -60,6 +62,3 @@ export async function PlanList({ plans, member, today, month, isOfOneDay }: Prop
     </ul>
   );
 }
-
-/** Where a Plan or an Idea opens. The month is what stays behind it. */
-export const planAddress = (plan: Plan | Idea, month?: Month) => `/plans/${plan.id}${month ? `?month=${month}` : ""}`;

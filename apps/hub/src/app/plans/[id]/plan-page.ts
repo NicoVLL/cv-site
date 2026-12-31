@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { isMonth, monthOf } from "@/calendar";
+import { viewFrom } from "@/calendar-view";
 import { findPlan } from "@/plans";
 import { requireMember } from "@/session";
 import { today } from "@/today";
@@ -11,10 +11,7 @@ import { today } from "@/today";
 export async function loadPlanPage(props: Pick<PageProps<"/plans/[id]">, "params" | "searchParams">) {
   const member = await requireMember();
   const plan = (await findPlan(member, (await props.params).id)) ?? notFound();
-  const asked = (await props.searchParams).month;
-  const month = isMonth(asked) ? asked : monthOf(plan.firstDay ?? (await today()));
+  const view = viewFrom(await props.searchParams, plan.firstDay ?? (await today()));
   const kind = plan.firstDay === null ? ("idea" as const) : ("plan" as const);
-  const back = `/?month=${month}` + (plan.firstDay === null ? "" : `&day=${plan.firstDay}`);
-  const address = (page = "") => `/plans/${plan.id}${page}?month=${month}`;
-  return { member, plan, kind, month, back, address };
+  return { member, plan, kind, view };
 }

@@ -9,6 +9,7 @@
     "database": "bun src/database/local.ts",
     "migrate": "bun src/database/migrate.ts",
     "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit",
+    "test:calendar": "bun test ./tests/calendar",
     "test:plans": "bun test --preload ./tests/plans/hub.ts ./tests/plans",
     "test": "bun --bun playwright test"
   },

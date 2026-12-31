@@ -171,7 +171,7 @@ test("when two people give a date at once, the first one stays and the other see
   await enterAsNewMember(page, browser, unique("Eva"));
   const theirs = await another(browser, vera);
   await create(page, "Museo", [vera]);
-  await theirs.goto("/");
+  await theirs.goto("/?month=2098-05");
   for (const one of [page, theirs]) {
     await open(one, "Museo");
     await dialog(one).getByRole("link", { name: "Poner fecha" }).click();
@@ -181,6 +181,8 @@ test("when two people give a date at once, the first one stays and the other see
   await expect(dialog(page)).toHaveCount(0);
   await save(theirs);
   await expect(dialog(theirs)).toContainText("vie, 14 mar 2098");
+  await dialog(theirs).getByRole("link", { name: "Cerrar" }).click();
+  await expect(theirs.getByRole("heading", { level: 1 })).toHaveText("mayo de 2098");
 });
 
 /** The address of an Idea shared with someone, once it is open. */

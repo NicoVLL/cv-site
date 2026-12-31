@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { calendarAddress, planAddress } from "@/calendar-view";
 import { PageDialog } from "@/components/page-dialog";
 import { listNames, othersIn } from "@/components/people";
 import { whenIs } from "@/components/plan-list";
@@ -10,7 +11,7 @@ import { share, stopSharing } from "../actions";
 import { loadPlanPage } from "./plan-page";
 
 export default async function PlanPage(props: PageProps<"/plans/[id]">) {
-  const { member, plan, kind, month, back, address } = await loadPlanPage(props);
+  const { member, plan, kind, view } = await loadPlanPage(props);
   const t = await getTranslations("Plan");
   const locale = await getLocale();
   const others = othersIn(plan, member);
@@ -19,8 +20,8 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
 
   return (
     <>
-      <Planning member={member} month={month} day={plan.firstDay ?? undefined} />
-      <PageDialog title={t("kind", { kind })} back={back}>
+      <Planning member={member} view={view} />
+      <PageDialog title={t("kind", { kind })} back={calendarAddress(view)}>
         <div className="dialog-body">
           <h2>{plan.title}</h2>
           <dl>
@@ -83,20 +84,20 @@ export default async function PlanPage(props: PageProps<"/plans/[id]">) {
         </div>
         <footer>
           {plan.isCreator && (
-            <Link className="quiet-button" href={address("/delete")} scroll={false} prefetch={false}>
+            <Link className="quiet-button" href={planAddress(plan.id, view, "delete")} scroll={false} prefetch={false}>
               {t("delete")}
             </Link>
           )}
           <Link
             className={kind === "idea" ? "quiet-button" : "button"}
-            href={address("/edit")}
+            href={planAddress(plan.id, view, "edit")}
             scroll={false}
             prefetch={false}
           >
             {t("edit")}
           </Link>
           {kind === "idea" && (
-            <Link className="button" href={address("/date")} scroll={false} prefetch={false}>
+            <Link className="button" href={planAddress(plan.id, view, "date")} scroll={false} prefetch={false}>
               {t("giveDate")}
             </Link>
           )}

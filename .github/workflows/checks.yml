@@ -24,6 +24,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run test:content
+      - run: bun run test:calendar
       - run: bun run test:plans
       - run: bun run build
       - run: bun --bun playwright install --with-deps --only-shell chromium
