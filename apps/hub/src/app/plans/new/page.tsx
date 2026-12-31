@@ -3,8 +3,8 @@ import { isDay, monthOf } from "@/calendar";
 import { PageDialog } from "@/components/page-dialog";
 import { PlanForm } from "@/components/plan-form";
 import { Planning } from "@/components/planning";
-import { requireMember } from "@/members";
 import { peopleToShareWith } from "@/plans";
+import { requireMember } from "@/session";
 import { today } from "@/today";
 import { savePlan } from "../actions";
 

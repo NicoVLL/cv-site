@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { isDay, isMonth, monthOf } from "@/calendar";
-import { requireMember } from "@/members";
 import {
   createIdea,
   createPlan,
@@ -17,6 +16,7 @@ import {
   type IdeaDetails,
   type PlanDate,
 } from "@/plans";
+import { requireMember } from "@/session";
 
 const fields = ["title", "firstDay", "lastDay", "time", "place", "mapUrl", "notes"] as const;
 

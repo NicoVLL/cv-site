@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Planning } from "@/components/planning";
-import { currentMember } from "@/members";
+import { currentMember } from "@/session";
 
 export default async function StartPage({ searchParams }: PageProps<"/">) {
   const member = await currentMember();

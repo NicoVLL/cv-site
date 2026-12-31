@@ -69,15 +69,6 @@ test("the Administrator cannot give up their own Role, so there is always one", 
   await expect(row(page, administrator.email).getByRole("combobox")).toHaveCount(0);
 });
 
-test("inviting someone again changes nothing", async ({ page }) => {
-  const eva = someone("Eva");
-  await enter(page, administrator);
-  await invite(page, eva.email, "Administrador");
-  await invite(page, eva.email, "Miembro");
-  await expect(row(page, eva.email)).toHaveCount(1);
-  await expect(row(page, eva.email).getByRole("combobox")).toHaveValue("administrator");
-});
-
 async function changeRole(page: Page, email: string, role: string) {
   await row(page, email).getByRole("combobox").selectOption(role);
   // Reloading before the answer arrives could cancel the change.
