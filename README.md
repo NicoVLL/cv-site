@@ -177,7 +177,7 @@ In `apps/hub`:
 - `src/calendar-view.ts`: the month and the selected day that stay behind a dialog, and the addresses that
   keep them. Nothing else writes the address of a month, a day or a dialog over them.
 - `src/written-plan.ts`: what someone writes in the form of a Plan or an Idea: what the form shows, how long
-  each text can be, and what it turns into, or why it is refused. The form and the actions both use it.
+  each text can be, and what it turns into, or why it is refused. The form, its pages and the actions all use it.
 - `src/app/plans/`, `src/app/ideas/`: each dialog is a page of its own, drawn over the month in
   `src/components/planning.tsx`. In `src/app/members/`, the one that removes a Member is drawn over the
   list in `src/components/member-list.tsx`.

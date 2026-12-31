@@ -27,7 +27,7 @@ export function asWritten(plan: { [field in Field]?: string | null } = {}): Writ
   return { values, sharedWith: [] };
 }
 
-// The browser already checks all of what follows, but it can be skipped.
+// The browser already checks almost all of what follows, but it can be skipped.
 
 export const readPlan = (form: FormData) =>
   reading(form, (values): PlanDetails | Problem => {
@@ -45,11 +45,11 @@ export const readDate = (form: FormData) => reading(form, dateIn);
 /** What was written, so that a refused form does not lose it, and what it turns into unless there is a problem. */
 function reading<T extends object>(
   form: FormData,
-  read: (values: Values) => T | Problem,
+  turnInto: (values: Values) => T | Problem,
 ): { written: Written; read?: T } {
   const values = eachField((field) => String(form.get(field) ?? "").trim());
   const written = { values, sharedWith: form.getAll("sharedWith").map(String) };
-  const result = read(values);
+  const result = turnInto(values);
   return typeof result === "string" ? { written: { ...written, problem: result } } : { written, read: result };
 }
 
@@ -65,7 +65,11 @@ function detailsIn({ title, place, mapUrl, notes }: Values): IdeaDetails | Probl
   return isTooLong(details) ? "length" : details;
 }
 
-/** Measures what is stored, not what was written, so that anything stored can be saved again as it is. */
+/**
+ * Measures what will be stored, so that it can be saved again as it is. A map
+ * can be longer than what was written, which the browser does not know: "ñ"
+ * becomes "%C3%B1".
+ */
 const isTooLong = (details: IdeaDetails) =>
   (Object.keys(textLimits) as (keyof typeof textLimits)[]).some(
     // The browser counts a line break as one character, but sends it as two.
