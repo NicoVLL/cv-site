@@ -108,17 +108,28 @@ test("a Plan shared with several says who, and nobody learns an address", async 
   }
 });
 
-test("a refused form does not forget who it was going to be shared with", async ({ page, browser }) => {
+test("a refused form loses nothing, not even who it was going to be shared with", async ({ page, browser }) => {
   const vera = unique("Vera");
   await enterAsNewMember(page, browser, unique("Eva"));
   await another(browser, vera);
   await page.goto("/plans/new");
-  await dialog(page).getByLabel("Título").fill("Cena");
-  await dialog(page).getByLabel("Enlace de Google Maps").fill("javascript:alert(1)");
+  const written = {
+    Título: "Cena",
+    Desde: "2098-03-14",
+    Hasta: "2098-03-16",
+    Hora: "20:30",
+    Lugar: "Barrio Italia",
+    "Enlace de Google Maps": "javascript:alert(1)",
+    Notas: "Reservar una mesa.\nLlevar la chaqueta.",
+  };
+  for (const [label, value] of Object.entries(written)) await dialog(page).getByLabel(label).fill(value);
   await dialog(page).getByRole("checkbox", { name: vera }).check();
   await dialog(page).locator("form").evaluate((form: HTMLFormElement) => (form.noValidate = true));
   await dialog(page).getByRole("button", { name: "Guardar" }).click();
   await expect(dialog(page).getByRole("alert")).toBeVisible();
+  for (const [label, value] of Object.entries(written)) {
+    await expect(dialog(page).getByLabel(label)).toHaveValue(value);
+  }
   await expect(dialog(page).getByRole("checkbox", { name: vera })).toBeChecked();
 });
 

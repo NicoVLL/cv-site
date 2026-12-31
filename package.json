@@ -14,6 +14,7 @@
     "typecheck": "bun run --filter './apps/*' typecheck",
     "test:content": "bun run --filter site test:content",
     "test:calendar": "bun run --filter hub test:calendar",
+    "test:form": "bun run --filter hub test:form",
     "test:plans": "bun run --filter hub test:plans",
     "test": "bun run --filter './apps/*' test"
   }

@@ -3,6 +3,7 @@ import { planAddress } from "@/calendar-view";
 import { PageDialog } from "@/components/page-dialog";
 import { PlanForm } from "@/components/plan-form";
 import { Planning } from "@/components/planning";
+import { asWritten } from "@/written-plan";
 import { saveIdea, savePlan } from "../../actions";
 import { loadPlanPage } from "../plan-page";
 
@@ -18,15 +19,7 @@ export default async function EditPlanPage(props: PageProps<"/plans/[id]/edit">)
         <PlanForm
           kind={kind}
           save={kind === "idea" ? saveIdea.bind(null, plan.id, view) : savePlan.bind(null, plan.id)}
-          initial={{
-            title: plan.title,
-            firstDay: plan.firstDay ?? "",
-            lastDay: plan.lastDay === plan.firstDay ? "" : (plan.lastDay ?? ""),
-            time: plan.time ?? "",
-            place: plan.place ?? "",
-            mapUrl: plan.mapUrl ?? "",
-            notes: plan.notes ?? "",
-          }}
+          initial={asWritten(plan)}
           back={back}
         />
       </PageDialog>

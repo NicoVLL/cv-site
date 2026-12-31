@@ -6,6 +6,7 @@ import { Planning } from "@/components/planning";
 import { peopleToShareWith } from "@/plans";
 import { requireMember } from "@/session";
 import { today } from "@/today";
+import { asWritten } from "@/written-plan";
 import { saveIdea } from "../../plans/actions";
 
 export default async function NewIdeaPage({ searchParams }: PageProps<"/ideas/new">) {
@@ -21,7 +22,7 @@ export default async function NewIdeaPage({ searchParams }: PageProps<"/ideas/ne
         <PlanForm
           kind="idea"
           save={saveIdea.bind(null, null, view)}
-          initial={{ title: "", firstDay: "", lastDay: "", time: "", place: "", mapUrl: "", notes: "" }}
+          initial={asWritten()}
           back={back}
           people={await peopleToShareWith(member)}
         />

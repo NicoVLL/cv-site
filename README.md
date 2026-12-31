@@ -57,6 +57,7 @@ From the root, these check both apps:
 bun run typecheck     # also fails if a label is missing in one language
 bun run test:content  # the Site's content module
 bun run test:calendar # what the Hub's calendar shows behind each dialog
+bun run test:form     # what is written in the form of a Plan or an Idea, and what is refused
 bun run test:plans    # who may enter the Hub, and who sees and changes its plans
 bun run build
 bun run test          # browser tests against the production builds
@@ -175,6 +176,8 @@ In `apps/hub`:
   day it is, or was, where the device is.
 - `src/calendar-view.ts`: the month and the selected day that stay behind a dialog, and the addresses that
   keep them. Nothing else writes the address of a month, a day or a dialog over them.
+- `src/written-plan.ts`: what someone writes in the form of a Plan or an Idea: what the form shows, how long
+  each text can be, and what it turns into, or why it is refused. The form and the actions both use it.
 - `src/app/plans/`, `src/app/ideas/`: each dialog is a page of its own, drawn over the month in
   `src/components/planning.tsx`. In `src/app/members/`, the one that removes a Member is drawn over the
   list in `src/components/member-list.tsx`.
@@ -184,5 +187,6 @@ In `apps/hub`:
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.
 - `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
-- `tests/calendar/`: tests of what the calendar shows. `tests/plans/`: tests of the Plans and Members
-  modules. `tests/browser/`: browser tests, and `tests/server/` starts what they need.
+- `tests/calendar/`: tests of what the calendar shows. `tests/form/`: tests of what is written in the form.
+  `tests/plans/`: tests of the Plans and Members modules. `tests/browser/`: browser tests, and
+  `tests/server/` starts what they need.
