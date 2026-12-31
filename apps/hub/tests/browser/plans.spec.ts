@@ -114,9 +114,8 @@ test("the creator edits a Plan, and deleting it asks first", async ({ page, brow
   await dialog(page).getByRole("link", { name: "Eliminar" }).click();
   await expect(dialog(page)).toContainText("¿Eliminar «Almuerzo»?");
   await dialog(page).getByRole("link", { name: "Cancelar" }).click();
-  await expect(upcoming(page)).toContainText("Almuerzo");
+  await expect(dialog(page).getByRole("heading", { name: "Almuerzo" })).toBeVisible();
 
-  await upcoming(page).getByRole("link", { name: /Almuerzo/ }).click();
   await dialog(page).getByRole("link", { name: "Eliminar" }).click();
   await dialog(page).getByRole("button", { name: "Eliminar" }).click();
   await expect(upcoming(page)).toContainText("No hay planes próximos");
@@ -193,6 +192,54 @@ test.describe("on a phone", () => {
     await expect(page.getByRole("region", { name: "viernes, 14 de marzo" })).toContainText("Cena");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
+
+  test("every dialog leads back to the day that was selected", async ({ page, browser }) => {
+    await enterAsNewMember(page, browser);
+    await create(page, { Título: "Viaje", Desde: "2098-03-14", Hasta: "2098-03-16" });
+    await page.getByRole("link", { name: "sábado, 15 de marzo, 1 plan" }).click();
+    const selected = page.locator("section", { has: page.getByRole("heading", { name: "sábado, 15 de marzo" }) });
+    // While a dialog is open, the page behind it is only there for the eyes.
+    const closeWith = async (name: string) => {
+      await dialog(page).getByRole("link", { name }).click();
+      await expect(dialog(page)).toHaveCount(0);
+      await expect(selected).toBeVisible();
+    };
+
+    const ideas = page.getByRole("region", { name: "Ideas" });
+    await ideas.getByRole("link", { name: "Nueva idea" }).click();
+    await closeWith("Cancelar");
+    await ideas.getByRole("link", { name: "Nueva idea" }).click();
+    await dialog(page).getByLabel("Título").fill("Museo");
+    await dialog(page).getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(selected).toBeVisible();
+    await ideas.getByRole("link", { name: "Museo" }).click();
+    await closeWith("Cerrar");
+
+    await selected.getByRole("link", { name: "Viaje" }).click();
+    for (const name of ["Editar", "Eliminar"]) {
+      await dialog(page).getByRole("link", { name }).click();
+      await dialog(page).getByRole("link", { name: "Cancelar" }).click();
+    }
+    await expect(dialog(page).getByRole("heading", { name: "Viaje" })).toBeVisible();
+    await closeWith("Cerrar");
+
+    await selected.getByRole("link", { name: "Viaje" }).click();
+    await dialog(page).getByRole("link", { name: "Eliminar" }).click();
+    await dialog(page).getByRole("button", { name: "Eliminar" }).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(selected).toContainText("Sin planes");
+  });
+});
+
+test("a new Plan on a day of the month before keeps the month behind it", async ({ page, browser }) => {
+  await enterAsNewMember(page, browser);
+  await page.goto("/?month=2098-03");
+  await page.getByRole("link", { name: "Nuevo plan el viernes, 28 de febrero" }).click();
+  await expect(dialog(page).getByLabel("Desde")).toHaveValue("2098-02-28");
+  await dialog(page).getByRole("link", { name: "Cancelar" }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("marzo de 2098");
 });
 
 for (const colorScheme of ["light", "dark"] as const) {

@@ -54,11 +54,12 @@ to start. The Site's `/api/runtime` answers with the Bun version that is serving
 From the root, these check both apps:
 
 ```sh
-bun run typecheck    # also fails if a label is missing in one language
-bun run test:content # the Site's content module
-bun run test:plans   # who sees and changes the Hub's plans
+bun run typecheck     # also fails if a label is missing in one language
+bun run test:content  # the Site's content module
+bun run test:calendar # what the Hub's calendar shows behind each dialog
+bun run test:plans    # who sees and changes the Hub's plans
 bun run build
-bun run test         # browser tests against the production builds
+bun run test          # browser tests against the production builds
 ```
 
 To check only one, run its script from its folder, or with `bun run --filter site test`.
@@ -171,6 +172,8 @@ In `apps/hub`:
   An Idea is stored as a Plan with no date, so giving it one keeps everything else.
 - `src/calendar.ts`: days as text, such as `2027-03-14`, so no time zone moves them. `src/today.ts`: what
   day it is where the device is.
+- `src/calendar-view.ts`: the month and the selected day that stay behind a dialog, and the addresses of
+  the calendar and its dialogs, which nothing else writes.
 - `src/app/plans/`, `src/app/ideas/`: each dialog is a page of its own, drawn over the month in
   `src/components/planning.tsx`. In `src/app/members/`, the one that removes a Member is drawn over the
   list in `src/components/member-list.tsx`.
@@ -180,5 +183,5 @@ In `apps/hub`:
 - `src/database/migrations/`: the tables, as numbered SQL files. Once merged, a file never changes; the
   next change is a new one.
 - `src/i18n/`: the language, remembered in a cookie. `messages/`: interface labels.
-- `tests/plans/`: tests of the Plans module. `tests/browser/`: browser tests, and `tests/server/` starts
+- `tests/calendar/`: tests of what the calendar shows. `tests/plans/`: tests of the Plans module. `tests/browser/`: browser tests, and `tests/server/` starts
   what they need.

@@ -1,23 +1,21 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { addMonths, formatDay, isDay, isMonth, monthOf, weeksOf } from "@/calendar";
+import { addMonths, formatDay, monthOf, weeksOf } from "@/calendar";
+import { calendarAddress, newIdeaAddress, newPlanAddress, planAddress, viewFrom, type CalendarView } from "@/calendar-view";
 import type { Member } from "@/members";
 import { pendingIdeas, plansBetween, upcomingPlans, type Day, type Plan } from "@/plans";
 import { today as findToday } from "@/today";
 import { BackupNotice } from "./backup-notice";
 import { LockIcon, NextIcon, PlusIcon, PreviousIcon } from "./icons";
-import { PlanList, planAddress } from "./plan-list";
-
-type Parameter = string | string[] | undefined;
+import { PlanList } from "./plan-list";
 
 /** The month with its Plans, what comes next and the Ideas. Dialogs open on top of it. */
-export async function Planning(props: { member: Member; month?: Parameter; day?: Parameter }) {
-  const { member } = props;
+export async function Planning({ member, view }: { member: Member; view: CalendarView }) {
   const t = await getTranslations("Planning");
   const locale = await getLocale();
   const today = await findToday();
 
-  const month = isMonth(props.month) ? props.month : monthOf(isDay(props.day) ? props.day : today);
+  const { month, day: selected } = view;
   const weeks = weeksOf(month);
   const [firstDay, lastDay] = [weeks[0]![0]!, weeks.at(-1)!.at(-1)!];
   const [plans, upcoming, ideas] = await Promise.all([
@@ -26,10 +24,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
     pendingIdeas(member),
   ]);
 
-  const isShown = (day: Day) => day >= firstDay && day <= lastDay;
-  // On a phone, the day whose Plans are listed.
-  const selected =
-    isDay(props.day) && isShown(props.day) ? props.day : monthOf(today) === month ? today : `${month}-01`;
+  const monthAway = (months: number) => calendarAddress(viewFrom({ month: addMonths(month, months) }, today));
   const plansOn = (day: Day) => plans.filter((plan) => plan.firstDay <= day && plan.lastDay >= day);
   const longDay = (day: Day) => formatDay(day, locale, { weekday: "long", day: "numeric", month: "long" });
 
@@ -37,17 +32,17 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
     <main className="frame planning">
       <section className="calendar" aria-labelledby="month">
         <header>
-          <Link className="quiet-button" href="/">
+          <Link className="quiet-button" href={calendarAddress()}>
             {t("today")}
           </Link>
-          <Link className="icon-button" href={`/?month=${addMonths(month, -1)}`} aria-label={t("previousMonth")}>
+          <Link className="icon-button" href={monthAway(-1)} aria-label={t("previousMonth")}>
             <PreviousIcon />
           </Link>
-          <Link className="icon-button" href={`/?month=${addMonths(month, 1)}`} aria-label={t("nextMonth")}>
+          <Link className="icon-button" href={monthAway(1)} aria-label={t("nextMonth")}>
             <NextIcon />
           </Link>
           <h1 id="month">{formatDay(`${month}-01`, locale, { month: "long", year: "numeric" })}</h1>
-          <Link className="button" href={`/plans/new?day=${selected}`} scroll={false} aria-label={t("newPlan")}>
+          <Link className="button" href={newPlanAddress(view)} scroll={false} aria-label={t("newPlan")}>
             <PlusIcon />
             <span className="wide-only">{t("newPlan")}</span>
           </Link>
@@ -73,7 +68,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
                     <div key={day} className={monthOf(day) === month ? "day" : "day outside"}>
                       <Link
                         className="wide-only"
-                        href={`/plans/new?day=${day}`}
+                        href={newPlanAddress({ month, day })}
                         scroll={false}
                         prefetch={false}
                         aria-label={t("newPlanOn", { day: longDay(day) })}
@@ -82,7 +77,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
                       </Link>
                       <Link
                         className="phone-only"
-                        href={`/?month=${month}&day=${day}`}
+                        href={calendarAddress({ month, day })}
                         scroll={false}
                         prefetch={false}
                         aria-current={day === selected ? "date" : undefined}
@@ -103,7 +98,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
                 {plans
                   .filter((plan) => plan.firstDay <= week[6]! && plan.lastDay >= week[0]!)
                   .map((plan) => (
-                    <PlanInWeek key={plan.id} plan={plan} week={week} month={month} onlyYou={t("onlyYou")} />
+                    <PlanInWeek key={plan.id} plan={plan} week={week} view={view} onlyYou={t("onlyYou")} />
                   ))}
               </div>
             </div>
@@ -116,7 +111,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
         <section className="phone-only" aria-labelledby="selected-day">
           <h2 id="selected-day">{longDay(selected)}</h2>
           {plansOn(selected).length ? (
-            <PlanList plans={plansOn(selected)} member={member} today={today} month={month} isOfOneDay />
+            <PlanList plans={plansOn(selected)} member={member} today={today} view={view} isOfOneDay />
           ) : (
             <p className="secondary">{t("nothingThatDay")}</p>
           )}
@@ -124,7 +119,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
         <section aria-labelledby="upcoming">
           <h2 id="upcoming">{t("upcoming")}</h2>
           {upcoming.length ? (
-            <PlanList plans={upcoming} member={member} today={today} month={month} />
+            <PlanList plans={upcoming} member={member} today={today} view={view} />
           ) : (
             <p className="secondary">{t("nothingUpcoming")}</p>
           )}
@@ -132,12 +127,12 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
         <section aria-labelledby="ideas">
           <header>
             <h2 id="ideas">{t("ideas")}</h2>
-            <Link className="icon-button" href={`/ideas/new?month=${month}`} scroll={false} aria-label={t("newIdea")}>
+            <Link className="icon-button" href={newIdeaAddress(view)} scroll={false} aria-label={t("newIdea")}>
               <PlusIcon />
             </Link>
           </header>
           {ideas.length ? (
-            <PlanList plans={ideas} member={member} today={today} month={month} />
+            <PlanList plans={ideas} member={member} today={today} view={view} />
           ) : (
             <p className="secondary">{t("noIdeas")}</p>
           )}
@@ -152,7 +147,7 @@ export async function Planning(props: { member: Member; month?: Parameter; day?:
  * A dot, the time and the title; or a bar, if the Plan lasts several days. Blue
  * is shared, and grey with a lock is private.
  */
-function PlanInWeek({ plan, week, month, onlyYou }: { plan: Plan; week: Day[]; month: string; onlyYou: string }) {
+function PlanInWeek({ plan, week, view, onlyYou }: { plan: Plan; week: Day[]; view: CalendarView; onlyYou: string }) {
   const isLong = plan.lastDay !== plan.firstDay;
   const start = week.findIndex((day) => day >= plan.firstDay);
   const isShared = plan.sharedWith.length > 0;
@@ -160,7 +155,7 @@ function PlanInWeek({ plan, week, month, onlyYou }: { plan: Plan; week: Day[]; m
   return (
     <Link
       className={["plan", isLong && "long", isShared && "shared"].filter(Boolean).join(" ")}
-      href={planAddress(plan, month)}
+      href={planAddress(plan.id, view)}
       scroll={false}
       prefetch={false}
       title={plan.title}

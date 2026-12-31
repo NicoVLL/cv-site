@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
-import { isDay, isMonth, monthOf } from "@/calendar";
+import { isDay } from "@/calendar";
+import { calendarAddress, planAddress, viewFrom, viewOf, type CalendarView } from "@/calendar-view";
 import { requireMember } from "@/members";
 import {
   createIdea,
@@ -13,10 +14,10 @@ import {
   giveDate,
   sharePlan,
   stopSharingPlan,
-  type Day,
   type IdeaDetails,
   type PlanDate,
 } from "@/plans";
+import { today } from "@/today";
 
 const fields = ["title", "firstDay", "lastDay", "time", "place", "mapUrl", "notes"] as const;
 
@@ -39,11 +40,16 @@ export async function savePlan(id: string | null, _: PlanFormState, form: FormDa
   const plan = { ...details.read, ...date.read };
   if (id === null) await createPlan(member, plan, sharedWith);
   else if (!(await editPlan(member, id, plan))) notFound();
-  redirect(addressOfDay(plan.firstDay));
+  redirect(calendarAddress(viewOf(plan.firstDay)));
 }
 
-/** Creates an Idea or, with an id, edits it. The month is the one behind the dialog. */
-export async function saveIdea(id: string | null, month: string, _: PlanFormState, form: FormData): Promise<PlanFormState> {
+/** Creates an Idea or, with an id, edits it, and leads back to the view behind the dialog. */
+export async function saveIdea(
+  id: string | null,
+  view: CalendarView,
+  _: PlanFormState,
+  form: FormData,
+): Promise<PlanFormState> {
   const member = await requireMember();
   const { values, sharedWith } = readForm(form);
   const { read: idea, problem } = readDetails(values);
@@ -51,7 +57,7 @@ export async function saveIdea(id: string | null, month: string, _: PlanFormStat
 
   if (id === null) await createIdea(member, idea, sharedWith);
   else if (!(await editIdea(member, id, idea))) notFound();
-  redirect(addressOfMonth(month));
+  redirect(await addressBehind(view));
 }
 
 /** Turns an Idea into a Plan. */
@@ -62,15 +68,15 @@ export async function saveDate(id: string, _: PlanFormState, form: FormData): Pr
   if (problem) return { values, problem };
 
   // If someone else has just given it one, the Plan shows it.
-  if (!(await giveDate(member, id, date))) redirect(`/plans/${encodeURIComponent(id)}`);
-  redirect(addressOfDay(date.firstDay));
+  if (!(await giveDate(member, id, date))) redirect(planAddress(id));
+  redirect(calendarAddress(viewOf(date.firstDay)));
 }
 
-/** Deletes a Plan or an Idea. */
-export async function removePlan(id: string, month: string) {
+/** Deletes a Plan or an Idea, and leads back to the view behind the dialog. */
+export async function removePlan(id: string, view: CalendarView) {
   const member = await requireMember();
   if (!(await deletePlan(member, id))) notFound();
-  redirect(addressOfMonth(month));
+  redirect(await addressBehind(view));
 }
 
 export async function share(id: string, person: string) {
@@ -85,8 +91,8 @@ export async function stopSharing(id: string, person: string) {
   revalidatePath("/", "layout");
 }
 
-const addressOfDay = (day: Day) => `/?month=${monthOf(day)}&day=${day}`;
-const addressOfMonth = (month: string) => (isMonth(month) ? `/?month=${month}` : "/");
+/** The view comes from the browser, which may send anything. */
+const addressBehind = async (view: CalendarView) => calendarAddress(viewFrom(view, await today()));
 
 const readForm = (form: FormData) => ({
   values: Object.fromEntries(
