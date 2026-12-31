@@ -72,7 +72,8 @@
       "days": "Falta un día válido.",
       "order": "El último día no puede ser antes del primero.",
       "time": "Esa hora no es válida.",
-      "map": "El enlace tiene que ser una dirección web, que empieza con https://"
+      "map": "El enlace tiene que ser una dirección web, que empieza con https://",
+      "length": "Uno de los textos es demasiado largo."
     }
   },
   "Members": {

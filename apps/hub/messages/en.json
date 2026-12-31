@@ -72,7 +72,8 @@
       "days": "A valid day is missing.",
       "order": "The last day cannot be before the first one.",
       "time": "That time is not valid.",
-      "map": "The link has to be a web address, which starts with https://"
+      "map": "The link has to be a web address, which starts with https://",
+      "length": "One of the texts is too long."
     }
   },
   "Members": {

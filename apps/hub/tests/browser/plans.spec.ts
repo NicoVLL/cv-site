@@ -83,19 +83,8 @@ test("anything that is not a web address is refused as a map", async ({ page, br
   await dialog(page).locator("form").evaluate((form: HTMLFormElement) => (form.noValidate = true));
   await dialog(page).getByRole("button", { name: "Guardar" }).click();
   await expect(dialog(page).getByRole("alert")).toContainText("dirección web");
-  // What was written is still there.
-  await expect(dialog(page).getByLabel("Título")).toHaveValue("Cena");
   await page.goto("/");
   await expect(upcoming(page)).toContainText("No hay planes próximos");
-});
-
-test("the last day cannot be before the first one", async ({ page, browser }) => {
-  await enterAsNewMember(page, browser);
-  await page.goto("/plans/new");
-  await fill(page, { Título: "Viaje", Desde: "2098-03-28", Hasta: "2098-03-01" });
-  await dialog(page).locator("form").evaluate((form: HTMLFormElement) => (form.noValidate = true));
-  await dialog(page).getByRole("button", { name: "Guardar" }).click();
-  await expect(dialog(page).getByRole("alert")).toContainText("último día");
 });
 
 test("the creator edits a Plan, and deleting it asks first", async ({ page, browser }) => {

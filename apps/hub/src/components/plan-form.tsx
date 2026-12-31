@@ -3,15 +3,15 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import type { PlanFormState } from "@/app/plans/actions";
 import { firstDayAllowed, lastDayAllowed } from "@/calendar";
 import type { Person } from "@/plans";
+import { textLimits, type Written } from "@/written-plan";
 
 interface Props {
   /** What is written: a Plan, an Idea, which has no date, or only the date that turns an Idea into a Plan. */
   kind: "plan" | "idea" | "date";
-  save: (state: PlanFormState, form: FormData) => Promise<PlanFormState>;
-  initial: PlanFormState["values"];
+  save: (state: Written, form: FormData) => Promise<Written>;
+  initial: Written;
   back: string;
   /** Who a new Plan or Idea can be shared with. Afterwards, that is decided in itself. */
   people?: Person[];
@@ -19,8 +19,8 @@ interface Props {
 
 export function PlanForm({ kind, save, initial, back, people }: Props) {
   const t = useTranslations("Plan");
-  const [{ values, sharedWith, problem }, submit, isSaving] = useActionState(save, { values: initial });
-  const [firstDay, setFirstDay] = useState(initial.firstDay);
+  const [{ values, sharedWith, problem }, submit, isSaving] = useActionState(save, initial);
+  const [firstDay, setFirstDay] = useState(initial.values.firstDay);
 
   return (
     <form action={submit}>
@@ -31,11 +31,18 @@ export function PlanForm({ kind, save, initial, back, people }: Props) {
           </p>
         )}
         {kind === "date" ? (
-          <h2>{initial.title}</h2>
+          <h2>{initial.values.title}</h2>
         ) : (
           <label className="field">
             {t("title")}
-            <input name="title" required maxLength={120} autoComplete="off" autoFocus defaultValue={values.title} />
+            <input
+              name="title"
+              required
+              maxLength={textLimits.title}
+              autoComplete="off"
+              autoFocus
+              defaultValue={values.title}
+            />
           </label>
         )}
         {kind !== "idea" && (
@@ -73,14 +80,14 @@ export function PlanForm({ kind, save, initial, back, people }: Props) {
           <>
             <label className="field">
               {t("place")}
-              <input name="place" maxLength={200} autoComplete="off" defaultValue={values.place} />
+              <input name="place" maxLength={textLimits.place} autoComplete="off" defaultValue={values.place} />
             </label>
             <label className="field">
               {t("map")}
               <input
                 type="url"
                 name="mapUrl"
-                maxLength={2000}
+                maxLength={textLimits.mapUrl}
                 pattern="[Hh][Tt][Tt][Pp][Ss]?://.+"
                 title={t("problems.map")}
                 autoComplete="off"
@@ -89,7 +96,7 @@ export function PlanForm({ kind, save, initial, back, people }: Props) {
             </label>
             <label className="field">
               {t("notes")}
-              <textarea name="notes" rows={3} maxLength={5000} defaultValue={values.notes} />
+              <textarea name="notes" rows={3} maxLength={textLimits.notes} defaultValue={values.notes} />
             </label>
           </>
         )}
@@ -103,7 +110,7 @@ export function PlanForm({ kind, save, initial, back, people }: Props) {
                   type="checkbox"
                   name="sharedWith"
                   value={id}
-                  defaultChecked={sharedWith?.includes(id)}
+                  defaultChecked={sharedWith.includes(id)}
                 />
                 {name}
               </label>

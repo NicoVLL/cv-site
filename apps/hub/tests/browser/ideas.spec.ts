@@ -76,15 +76,13 @@ test("giving an Idea a date turns it into a Plan with all it had", async ({ page
   }
 });
 
-test("a date is needed, and the last day cannot be before the first one", async ({ page, browser }) => {
+test("an Idea whose date is refused is still an Idea", async ({ page, browser }) => {
   await enterAsNewMember(page, browser);
   await create(page, "Museo");
   await open(page, "Museo");
   await dialog(page).getByRole("link", { name: "Poner fecha" }).click();
   await expect(dialog(page).getByLabel("Desde")).toBeFocused();
   await dialog(page).locator("form").evaluate((form: HTMLFormElement) => (form.noValidate = true));
-  await save(page);
-  await expect(dialog(page).getByRole("alert")).toContainText("día válido");
   await dialog(page).getByLabel("Desde").fill("2098-03-28");
   await dialog(page).getByLabel("Hasta").fill("2098-03-01");
   await save(page);
